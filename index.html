@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<title>부자재 재고관리</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  /* Simpac CI 팔레트 (SIMPAC Basic Guidelines / 사내 PPT 양식 기준) */
+  :root{
+    --green:#005B4A;   /* Simpac Green: 주색, 입고, 강조 */
+    --deep:#00392F;    /* Deep Green: 제목, 진한 강조 */
+    --l1:#80B2A6;      /* Green L1 */
+    --l2:#BCD7CF;      /* Green L2 */
+    --lime:#E6FF96;    /* Lime: 하이라이트 배경 전용 (출고) */
+    --grey1:#828D92;   /* Grey 1 */
+    --grey2:#CAD5D8;   /* Grey 2: 선 */
+    --tint:#EEF5F3;    /* 옅은 톤: 카드·줄무늬 배경 */
+    --bg:#F4F7F6; --card:#fff; --line:#DCE4E6; --text:#404040; --sub:#6E797E;
+    --warn:#B76E00; --bad:#C92A2A;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    font-size:16px;-webkit-tap-highlight-color:transparent}
+  button,input,select{font:inherit;color:inherit}
+  [hidden]{display:none!important}
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px 90px}
+  h2{color:var(--deep)}
+  header.top{position:sticky;top:0;z-index:20;background:var(--green);color:#fff}
+  header.top .in{max-width:560px;margin:0 auto;padding:12px 14px;display:flex;align-items:center;gap:10px}
+  header.top .brand{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+  header.top .logo{display:block;height:17px;width:auto}
+  header.top h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mode{font-size:12px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.2)}
+  .mode.admin{background:var(--lime);color:var(--deep);font-weight:700}
+  .hbtn{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:8px;padding:5px 10px;font-size:13px;cursor:pointer}
+  nav.tabs{position:sticky;top:64px;z-index:15;background:var(--bg);padding:10px 0 6px;display:flex;gap:6px}
+  nav.tabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 0;font-size:15px;font-weight:600;color:var(--sub);cursor:pointer}
+  nav.tabs button.on{background:var(--green);border-color:var(--green);color:#fff}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:12px}
+  .seg{display:flex;background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+  .seg button{flex:1;border:0;background:none;border-radius:9px;padding:12px 0;font-size:17px;font-weight:700;color:var(--sub);cursor:pointer}
+  .seg button.on.in{background:var(--green);color:#fff}
+  .seg button.on.out{background:var(--lime);color:var(--deep)}
+  /* QR 리더 (자동 실행) */
+  .scanbox{border-radius:var(--r);overflow:hidden;background:var(--deep)}
+  #reader{width:100%;border:0!important}
+  #reader video{display:block;width:100%!important;height:auto!important}
+  .scanhint{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;color:#fff;font-weight:700;font-size:15px}
+  .scanhint .dot{width:9px;height:9px;border-radius:50%;background:var(--lime);animation:blink 1.2s infinite}
+  @keyframes blink{50%{opacity:.2}}
+  .scanfail{padding:16px;color:#fff;font-size:14.5px;line-height:1.55}
+  .scanfail .row{margin-top:12px}
+  .scanfail .btn{flex:1;text-align:center;background:var(--lime);color:var(--deep)}
+  .scanfail .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+  label.lb{display:block;font-size:13px;color:var(--sub);margin:14px 0 6px;font-weight:600}
+  .inp{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;font-size:16px}
+  .inp:focus{outline:2px solid var(--green);border-color:transparent}
+  .picker{position:relative}
+  .plist{position:absolute;left:0;right:0;top:100%;z-index:10;background:#fff;border:1px solid var(--line);border-radius:10px;margin-top:4px;max-height:300px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+  .plist div{padding:11px 12px;border-bottom:1px solid #f0f2f5;cursor:pointer}
+  .plist div:last-child{border-bottom:0}
+  .plist div:hover{background:var(--tint)}
+  .plist small{color:var(--sub)}
+  .item{border:2px solid var(--green);background:var(--tint);border-radius:12px;padding:14px;margin-top:10px;position:relative}
+  .item .nm{font-size:19px;font-weight:800;color:var(--deep);padding-right:60px}
+  .item .meta{font-size:13px;color:var(--sub);margin-top:4px;line-height:1.5}
+  .item .clr{position:absolute;right:10px;top:10px;border:0;background:var(--l2);color:var(--deep);border-radius:8px;padding:5px 9px;font-size:13px;cursor:pointer}
+  .item .stk{margin-top:8px;font-size:15px}
+  .item .stk b{font-size:20px}
+  .qty{display:flex;gap:8px;align-items:stretch}
+  .qty button{width:58px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:24px;font-weight:700;cursor:pointer}
+  .qty input{flex:1;text-align:center;font-size:24px;font-weight:800}
+  .qty .unit{align-self:center;min-width:44px;color:var(--sub);font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 13px;font-size:14px;cursor:pointer}
+  .chips button.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .submit{width:100%;border:0;border-radius:var(--r);padding:18px;font-size:19px;font-weight:800;color:#fff;margin-top:18px;cursor:pointer}
+  .submit.in{background:var(--green)} .submit.out{background:var(--lime);color:var(--deep);border:2px solid var(--deep)}
+  .submit:disabled{opacity:.45}
+  .muted{color:var(--sub);font-size:13px}
+  .row{display:flex;gap:8px;align-items:center}
+  .list .li{display:flex;gap:10px;align-items:center;padding:12px 2px;border-bottom:1px solid #eef1f5}
+  .list .li:last-child{border-bottom:0}
+  .li .l{flex:1;min-width:0}
+  .li .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .li .s{font-size:12.5px;color:var(--sub);margin-top:2px}
+  .li .r{text-align:right;white-space:nowrap}
+  .li .big{font-size:18px;font-weight:800}
+  .bd{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px}
+  .bd.ok{background:var(--tint);color:var(--green)} .bd.warn{background:#FFF4DB;color:var(--warn)} .bd.bad{background:#FDE8E8;color:var(--bad)}
+  .bd.in{background:var(--green);color:#fff} .bd.out{background:var(--lime);color:var(--deep)} .bd.cx{background:#ECEFF0;color:var(--grey1)}
+  .li.cx .t,.li.cx .big{text-decoration:line-through;color:#999}
+  .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .sum div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;cursor:pointer}
+  .sum b{display:block;font-size:22px}
+  .sum span{font-size:12.5px;color:var(--sub)}
+  .sum div.on{outline:2px solid var(--green)}
+  .xbtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;font-size:12.5px;cursor:pointer;margin-top:4px}
+  .xbtn.arm{background:var(--bad);border-color:var(--bad);color:#fff}
+  .qrgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .qrbox{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:#fff}
+  .qrbox .q{display:flex;justify-content:center;margin:6px 0}
+  .qrbox .q img,.qrbox .q canvas{width:140px!important;height:140px!important}
+  .qrbox b{display:block;font-size:15px;color:var(--deep)}
+  .btn{border:0;border-radius:10px;padding:12px 14px;font-weight:700;cursor:pointer;background:var(--green);color:#fff}
+  .btn.ghost{background:#fff;color:var(--text);border:1px solid var(--line)}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:92%;background:var(--deep);color:#fff;padding:14px 18px;border-radius:12px;font-weight:600;z-index:100;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center;line-height:1.45}
+  .toast.err{background:var(--bad)} .toast.ok{background:var(--green)}
+  .modal{position:fixed;inset:0;background:rgba(0,57,47,.94);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;color:#fff}
+  #reader{width:100%;max-width:420px;background:#000;border-radius:12px;overflow:hidden}
+  .modal .acts{display:flex;gap:8px;margin-top:14px;width:100%;max-width:420px}
+  .modal .acts>*{flex:1;text-align:center}
+  .filebtn{display:inline-block;background:var(--lime);color:var(--deep);border-radius:10px;padding:13px 10px;font-weight:700;cursor:pointer}
+  .filebtn input{display:none}
+  .loading{padding:60px 0;text-align:center;color:var(--sub)}
+  .pin{font-size:28px;text-align:center;letter-spacing:10px}
+  .foot{text-align:center;margin-top:24px}
+  .foot a{color:var(--sub);font-size:13px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="brand"><span id="logoTop"></span><h1 id="ttl">부자재 재고관리</h1></div>
+  <span class="mode" id="modeBadge">사용자</span>
+  <button class="hbtn" id="btnLogout" hidden>로그아웃</button>
+</div></header>
+
+<div class="wrap">
+  <div class="loading" id="vLoading">불러오는 중…</div>
+
+  <!-- 관리자 로그인 -->
+  <section id="vLogin" hidden>
+    <div class="card">
+      <h2 style="margin:0 0 4px;font-size:20px">관리자 로그인</h2>
+      <p class="muted" style="margin:0">관리자 비밀번호를 입력해 주세요.</p>
+      <input id="pinInp" class="inp pin" type="password" inputmode="numeric" autocomplete="off" style="margin-top:14px">
+      <button class="submit in" id="btnLogin" style="margin-top:12px">로그인</button>
+    </div>
+    <div class="foot"><a href="#" id="toUser">작업자(출고) 화면으로 이동</a></div>
+  </section>
+
+  <!-- 관리자 탭 -->
+  <nav class="tabs" id="tabs" hidden>
+    <button data-tab="tx" class="on">입·출고</button>
+    <button data-tab="stock">현재고</button>
+    <button data-tab="log">이력</button>
+    <button data-tab="qr">QR</button>
+  </nav>
+
+  <!-- 입출고 등록 -->
+  <section id="vTx" hidden>
+    <div class="seg" id="typeSeg" hidden style="margin-top:12px">
+      <button data-type="입고" class="in">입고</button>
+      <button data-type="출고" class="out on">출고</button>
+    </div>
+
+    <div class="card">
+      <div class="scanbox" id="scanBox">
+        <div id="reader"></div>
+        <div class="scanhint" id="scanHint"><span class="dot"></span><span id="scanHintTx">QR 리더 준비 중…</span></div>
+        <div class="scanfail" id="scanFail" hidden>
+          <div id="scanFailMsg"></div>
+          <div class="row">
+            <button class="btn" type="button" id="btnCamRetry">다시 시도</button>
+            <label class="btn ghost">사진으로 인식<input type="file" accept="image/*" capture="environment" id="scanFile" hidden></label>
+          </div>
+        </div>
+        <div id="qrFileTmp" style="display:none"></div>
+      </div>
+
+      <label class="lb">품목 (QR이 없으면 검색해서 선택)</label>
+      <div class="picker" id="pickerWrap">
+        <input id="search" class="inp" placeholder="품목명 또는 코드 검색" autocomplete="off">
+        <div class="plist" id="plist" hidden></div>
+      </div>
+      <div class="item" id="itemCard" hidden></div>
+
+      <label class="lb">수량</label>
+      <div class="qty">
+        <button type="button" id="qMinus">−</button>
+        <input id="qty" class="inp" type="number" inputmode="decimal" min="0" value="1">
+        <button type="button" id="qPlus">+</button>
+        <span class="unit" id="qUnit">EA</span>
+      </div>
+
+      <label class="lb" id="placeLb">사용처</label>
+      <div class="chips" id="places"></div>
+
+      <label class="lb">담당자</label>
+      <input id="worker" class="inp" placeholder="이름" maxlength="30">
+
+      <label class="lb">비고 (선택)</label>
+      <input id="memo" class="inp" placeholder="메모" maxlength="200">
+
+      <button class="submit out" id="btnSubmit" disabled>출고 등록</button>
+    </div>
+
+    <div class="card" id="recentCard" hidden>
+      <div class="row"><b style="flex:1">이 기기에서 오늘 등록한 내역</b></div>
+      <div class="list" id="recent"></div>
+    </div>
+
+    <div class="foot" id="footUser"><a href="#" id="toAdmin">관리자 로그인</a></div>
+  </section>
+
+  <!-- 현재고 -->
+  <section id="vStock" hidden>
+    <div class="sum" id="sum"></div>
+    <div class="card">
+      <div class="row">
+        <input id="stockSearch" class="inp" placeholder="품목 검색" style="flex:1">
+        <button class="btn ghost" id="btnReload">새로고침</button>
+      </div>
+      <div class="list" id="stockList" style="margin-top:6px"></div>
+    </div>
+  </section>
+
+  <!-- 이력 -->
+  <section id="vLog" hidden>
+    <div class="card">
+      <div class="row">
+        <input id="logSearch" class="inp" placeholder="품목·담당자·사용처 검색" style="flex:1">
+      </div>
+      <div class="chips" id="logFilter" style="margin-top:10px">
+        <button data-f="" class="on">전체</button><button data-f="입고">입고</button><button data-f="출고">출고</button><button data-f="취소">취소</button>
+      </div>
+      <div class="list" id="logList" style="margin-top:6px"></div>
+      <p class="muted">최근 300건까지 표시됩니다. 전체 이력은 스프레드시트 '입출고이력' 시트에서 볼 수 있습니다.</p>
+    </div>
+  </section>
+
+  <!-- QR -->
+  <section id="vQr" hidden>
+    <div class="card">
+      <b>접속용 QR</b>
+      <p class="muted" style="margin:4px 0 0">휴대폰 카메라로 찍으면 바로 앱이 열립니다. 작업장에 붙여 두세요.</p>
+      <div class="qrgrid">
+        <div class="qrbox"><b>작업자 (출고)</b><div class="q" id="qrUser"></div></div>
+        <div class="qrbox"><b>관리자</b><div class="q" id="qrAdmin"></div></div>
+      </div>
+      <button class="btn" id="btnPrintAccess" style="width:100%;margin-top:10px">접속용 QR 인쇄</button>
+    </div>
+    <div class="card">
+      <b>품목 QR 라벨</b>
+      <p class="muted" style="margin:4px 0 10px">각 부자재(보관 선반·박스)에 붙여 두면, 찍는 즉시 해당 품목 등록 화면이 열립니다.</p>
+      <div class="row">
+        <select id="qrCat" class="inp" style="flex:1"></select>
+        <button class="btn" id="btnPrintItems">라벨 인쇄</button>
+      </div>
+      <div class="qrgrid" id="qrItems"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const BOOT = (() => { const q = new URLSearchParams(location.search);
+  return { mode: q.get('mode') === 'admin' ? 'admin' : 'user', item: (q.get('item') || '').slice(0, 50),
+           appUrl: location.origin + location.pathname, title: '부자재 재고관리', hosted: true }; })();
+/* Simpac KDA 가로형 시그니처 (CI 가이드 2.8, 비율·형태 변경 금지) */
+const LOGO_VB = '466.2 328.8 216.2 32.3';
+const LOGO_D = 'M481.4 339.9L481.4 336.5L482 336L489.9 336L489.9 339.4L489.3 339.9 ZM481.4 339.9  M483.3 332.9L483.3 329.2L482.5 328.8L477.3 333.5L477.3 337.1L478.2 337.5 ZM483.3 332.9  M476 333.4L476 329.3L475 329.1L472.1 334.3L472 338.3L473 338.6 ZM476 333.4  M466.2 337.3L467.1 336.9L478.1 344.9L478.1 348.7L477.3 349.1L466.2 341.1 ZM466.2 337.3  M472.4 356.5L472.4 360.3L473.2 360.7L478.4 356.1L478.4 352.5L477.5 352.1 ZM472.4 356.5  M474.1 349.4L474.1 352.9L473.5 353.4L466.2 353.4L466.2 350L466.8 349.4 ZM474.1 349.4  M480.3 356.3L480.3 360.8L481.3 361.1L484.1 355.7L484.1 351.4L483.1 351.2 ZM480.3 356.3  M489.9 352.6L489.1 353L478 345L478 341.3L478.8 340.9L489.9 348.9 ZM489.9 352.6  M509.9 342.9L503.3 342.2C500.6 341.9 500.1 341.3 500.1 340.4C500.1 338.9 502.1 338.2 505.9 338.2C508.7 338.2 512.1 338.7 512.1 341.1L512.1 341.4L516.9 341.4L516.9 341.1C516.9 337.1 512.9 334.9 505.9 334.9C499.1 334.9 495.4 336.9 495.4 340.6C495.4 343.9 497.4 345.3 502.3 345.9L508.9 346.6C511.9 347 512.5 347.6 512.5 348.6C512.5 350.2 510.5 350.9 506.5 350.9C501.9 350.9 499.7 350 499.7 347.9L499.7 347.6L495 347.6L495 347.9C495 352.3 498.9 354.3 506.1 354.3C513.2 354.3 517.1 352.1 517.1 348.2C517.1 345 515.1 343.6 509.9 342.9  M519 353.9L523.2 353.9L523.2 340.6L519 340.6 ZM519 353.9  M548.1 340.2C545.3 340.2 542.8 341.3 541.1 343.1C540.3 341.3 538.5 340.2 535.9 340.2C533.4 340.3 531.1 341.4 530 342.8L530 340.6L525.6 340.6L525.6 353.9L530 353.9L530 348.1C530 345.2 531.5 343.4 534.5 343.4C536.4 343.4 537.7 344.8 537.7 347.2L537.7 353.9L542.1 353.9L542.1 348.1C542.1 345.2 543.8 343.4 546.8 343.4C548.9 343.4 549.9 344.8 549.9 347.2L549.9 353.9L554.3 353.9L554.3 346.6C554.3 342.5 552.4 340.2 548.1 340.2  M571.1 347.2C571.1 349.7 569.3 351.1 565.9 351.1C562.3 351.1 560.7 349.2 560.7 347.2C560.7 345.3 562.4 343.4 565.9 343.4C569.3 343.4 571.1 344.6 571.1 347.2 M567.7 340.2C564.3 340.2 561.6 341.4 560.6 342.4L560.6 340.6L556.3 340.6L556.3 359.1C556.5 359.2 556.5 359.3 556.7 359.4L560.6 357.9L560.6 352.1C561.8 353.3 564.3 354.3 567.7 354.3C573 354.3 575.6 351.5 575.6 347.2C575.6 343.1 573.1 340.2 567.7 340.2  M589.2 347.7L589.2 348.6C589.2 350.9 586.6 351.6 584.1 351.6C582.1 351.6 581.2 351.2 581.1 350.2C581.1 349.2 581.6 348.8 585.1 348.4C587.5 348.1 588.4 348 589.2 347.7 M593.5 349.8L593.5 345C593.5 341.6 591.3 340.2 585.7 340.2C580 340.2 577.5 341.6 577.1 345L577.1 345.2L581.5 345.2L581.5 345C581.8 343.8 582.6 343 585.6 343C588.8 343 589.1 343.7 589.1 344.5C589.1 345.4 588.9 345.5 585.7 345.8L584.7 345.9C579.7 346.3 576.7 347.2 576.7 350.4C576.7 352.9 579.1 354.3 583.3 354.3C586.4 354.3 588.3 353.6 589.4 352.3C589.6 353.6 590.5 354 591.7 354C593 354 594.9 353.9 594.9 353.9L594.9 350.8L594.6 350.8C593.7 350.8 593.5 350.7 593.5 349.8  M610 347.9C610 349.6 607.9 350.8 605.2 350.8C602 350.8 600.1 349.4 600.1 347C600.1 344.7 601.9 343.3 605.1 343.3C608 343.3 609.9 344.3 609.9 346L614.4 346C614.4 342.4 611.1 340.2 605.3 340.2C599.3 340.2 595.6 343 595.6 347.1C595.6 351.2 599.3 353.9 605.3 353.9C610.7 353.9 614.4 351.6 614.4 347.9 ZM610 347.9  M519 335.6L519 339.3L519.5 339.6L523.2 338.1L523.2 335.6 ZM519 335.6  M636.6 334.6L624.5 344.9L624.5 334.6L621.6 334.6L621.6 353.5L624.5 353.5L624.5 347.9L628.6 344.4L636.6 353.5L640.2 353.5L630.7 342.7L640.2 334.6 ZM636.6 334.6  M644.5 336.8L650.5 336.8C655.6 336.8 658.5 339.3 658.5 343.8L658.5 344.3C658.5 348.8 655.6 351.3 650.5 351.3L644.5 351.3 ZM650.7 334.6L641.6 334.6L641.6 353.5L650.7 353.5C657.2 353.5 661.3 349.9 661.3 344.1C661.3 338.2 657.2 334.6 650.7 334.6  M675.8 345.9L667.5 345.9L671.6 337.4 ZM673.1 334.7L673 334.6L670.3 334.6L661.1 353.2L660.9 353.5L663.8 353.5L666.4 348.1L676.9 348.1L679.5 353.5L682.4 353.5 ZM673.1 334.7 ';
+function logoSvg(color, h) { return `<svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO_VB}" height="${h || 17}" role="img" aria-label="Simpac KDA"><path fill="${color}" fill-rule="nonzero" d="${LOGO_D}"/></svg>`; }
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n) => (Math.round(Number(n) * 1000) / 1000).toLocaleString('ko-KR');
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch(e){} }
+};
+const S = { items: [], places: [], sources: [], appUrl: BOOT.appUrl || '', admin: false, pin: null,
+            type: '출고', sel: null, place: '', stock: [], logs: [], tab: 'tx', stockF: '', logF: '' };
+
+/* 서버 호출: Apps Script 화면이면 google.script.run, 별도 호스팅이면 웹앱 주소(API_URL)로 전송 */
+function api(fn, ...args) {
+  if (window.google && google.script && google.script.run) {
+    return new Promise((resolve, reject) => {
+      const r = google.script.run.withSuccessHandler(resolve).withFailureHandler(e => reject(e && e.message ? e : new Error(String(e))));
+      r[fn].apply(r, args);
+    });
+  }
+  return fetch(window.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) })
+    .catch(() => { throw new Error('서버에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요.'); })
+    .then(r => r.text())
+    .then(t => {
+      let j; try { j = JSON.parse(t); } catch (e) { throw new Error('서버 응답 오류: 웹앱 액세스 권한이 "모든 사용자"인지 확인해 주세요.'); }
+      if (!j.ok) throw new Error(j.error || '처리 중 오류가 발생했습니다.');
+      return j.data;
+    });
+}
+
+let toastT;
+function toast(msg, kind) {
+  const t = $('toast'); t.textContent = msg; t.className = 'toast ' + (kind || ''); t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, kind === 'err' ? 4500 : 3000);
+}
+
+function show(view) {
+  ['vLoading','vLogin','vTx','vStock','vLog','vQr'].forEach(v => $(v).hidden = v !== view);
+  syncScanner();
+}
+
+/* ---------- 시작 ---------- */
+async function start() {
+  $('logoTop').innerHTML = logoSvg('#FFFFFF', 17);
+  const fixTabs = () => { $('tabs').style.top = document.querySelector('header.top').offsetHeight + 'px'; };
+  fixTabs(); window.addEventListener('resize', fixTabs);
+  $('ttl').textContent = BOOT.title || '부자재 재고관리';
+  if (BOOT.hosted && !/^https:\/\/script\.google\.com\/.+\/exec$/.test(window.API_URL || '')) {
+    $('vLoading').innerHTML = '서버 주소가 설정되지 않았습니다.<br><b>config.js</b>에 Apps Script 웹앱 주소(…/exec)를 넣어 주세요.'; return;
+  }
+  try {
+    const d = await api('apiInit');
+    S.items = d.items; S.places = d.places; S.sources = d.sources;
+    if (d.appUrl && !BOOT.hosted) S.appUrl = d.appUrl;
+    if (d.title) { BOOT.title = d.title; $('ttl').textContent = d.title; }
+  } catch (e) { $('vLoading').textContent = '불러오기 실패: ' + e.message; return; }
+
+  $('worker').value = store.get('bj_worker') || '';
+  const savedPin = store.get('bj_pin');
+  if (savedPin && await tryLogin(savedPin, true)) {
+    // 저장된 관리자 로그인 유지
+  } else if (BOOT.mode === 'admin') {
+    store.set('bj_pin', null); show('vLogin'); setTimeout(() => $('pinInp').focus(), 50); return;
+  } else {
+    setUserMode();
+  }
+  if (BOOT.item) selectByCode(BOOT.item, true);
+}
+
+function setUserMode() {
+  S.admin = false; S.pin = null; S.type = '출고';
+  $('modeBadge').textContent = '작업자'; $('modeBadge').className = 'mode';
+  $('btnLogout').hidden = true; $('tabs').hidden = true; $('typeSeg').hidden = true; $('footUser').hidden = false;
+  applyType(); show('vTx'); renderRecent();
+}
+
+async function tryLogin(pin, silent) {
+  try {
+    const ok = await api('apiAdminLogin', pin);
+    if (!ok) { if (!silent) toast('비밀번호가 맞지 않습니다.', 'err'); return false; }
+    S.admin = true; S.pin = pin; store.set('bj_pin', pin);
+    S.type = store.get('bj_type') === '입고' ? '입고' : '출고';
+    $('modeBadge').textContent = '관리자'; $('modeBadge').className = 'mode admin';
+    $('btnLogout').hidden = false; $('tabs').hidden = false; $('typeSeg').hidden = false; $('footUser').hidden = true;
+    applyType(); setTab('tx'); loadAdmin();
+    return true;
+  } catch (e) { if (!silent) toast(e.message, 'err'); return false; }
+}
+
+async function loadAdmin() {
+  try {
+    const d = await api('apiAdminData', S.pin, 300);
+    S.stock = d.stock; S.logs = d.logs;
+    renderItemCard(); renderStock(); renderLogs();
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+/* ---------- 탭 ---------- */
+function setTab(tab) {
+  S.tab = tab;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  show({ tx: 'vTx', stock: 'vStock', log: 'vLog', qr: 'vQr' }[tab]);
+  if (tab === 'qr') renderQr();
+  if (tab === 'tx') renderRecent();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 입출고 폼 ---------- */
+function applyType() {
+  const isIn = S.type === '입고';
+  document.querySelectorAll('#typeSeg button').forEach(b => b.classList.toggle('on', b.dataset.type === S.type));
+  $('btnSubmit').className = 'submit ' + (isIn ? 'in' : 'out');
+  $('placeLb').textContent = isIn ? '입고 구분' : '사용처';
+  const list = isIn ? S.sources : S.places;
+  const savedPlace = store.get(isIn ? 'bj_src' : 'bj_place');
+  S.place = list.includes(savedPlace) ? savedPlace : '';
+  $('places').innerHTML = list.map(p => `<button type="button" data-p="${esc(p)}" class="${p === S.place ? 'on' : ''}">${esc(p)}</button>`).join('');
+  document.querySelector('.item') && renderItemCard();
+  updateSubmit();
+}
+
+function findItem(code) {
+  const c = String(code || '').trim().toUpperCase();
+  return S.items.find(i => i.code.toUpperCase() === c);
+}
+
+function selectByCode(code, fromUrl) {
+  const it = findItem(code);
+  if (!it) { toast('등록되지 않은 QR/품목코드입니다: ' + code, 'err'); return false; }
+  S.sel = it; $('search').value = ''; $('plist').hidden = true;
+  $('qty').value = 1; $('qUnit').textContent = it.unit;
+  renderItemCard(); updateSubmit();
+  if (!fromUrl) toast(it.name + ' 선택됨');
+  return true;
+}
+
+function renderItemCard() {
+  const c = $('itemCard');
+  $('scanBox').hidden = !!S.sel; syncScanner();
+  if (!S.sel) { c.hidden = true; $('pickerWrap').hidden = false; return; }
+  const it = S.sel;
+  let stk = '';
+  if (S.admin) {
+    const s = S.stock.find(x => x.code === it.code);
+    if (s) stk = `<div class="stk">현재고 <b>${fmt(s.stock)}</b> ${esc(it.unit)} ${badge(s.status)}</div>`;
+  }
+  c.innerHTML = `<button class="clr" id="btnClr">변경</button>
+    <div class="nm">${esc(it.name)}</div>
+    <div class="meta">${esc(it.code)} · ${esc(it.spec || '-')} · ${esc(it.unit)}${it.loc ? ' · 위치 ' + esc(it.loc) : ''}</div>${stk}`;
+  c.hidden = false; $('pickerWrap').hidden = true;
+  $('btnClr').onclick = () => { S.sel = null; renderItemCard(); updateSubmit(); };
+}
+
+function renderPicker() {
+  const q = $('search').value.trim().toLowerCase();
+  const res = S.items.filter(i => !q || (i.name + ' ' + i.code + ' ' + i.spec + ' ' + i.cat).toLowerCase().includes(q)).slice(0, 60);
+  $('plist').innerHTML = res.length
+    ? res.map(i => `<div data-code="${esc(i.code)}"><b>${esc(i.name)}</b> <small>${esc(i.spec)}</small><br><small>${esc(i.code)} · ${esc(i.cat)}</small></div>`).join('')
+    : '<div class="muted">검색 결과가 없습니다</div>';
+  $('plist').hidden = false;
+}
+
+function updateSubmit() {
+  const q = Number($('qty').value);
+  const ok = S.sel && q > 0;
+  $('btnSubmit').disabled = !ok;
+  $('btnSubmit').textContent = ok ? `${S.type} 등록 (${fmt(q)} ${S.sel.unit})` : `${S.type} 등록`;
+}
+
+async function submit() {
+  const worker = $('worker').value.trim();
+  if (!worker) { toast('담당자 이름을 입력해 주세요.', 'err'); $('worker').focus(); return; }
+  if (!S.place) { toast(($('placeLb').textContent) + '를 선택해 주세요.', 'err'); return; }
+  const req = { type: S.type, code: S.sel.code, qty: Number($('qty').value), worker, place: S.place, memo: $('memo').value.trim(), pin: S.pin };
+  const b = $('btnSubmit'); b.disabled = true; b.textContent = '등록 중…';
+  try {
+    const r = await api('apiRegister', req);
+    store.set('bj_worker', worker);
+    addRecent(r);
+    toast(`${r.type} 완료: ${r.name} ${fmt(r.qty)} ${r.unit}` + (r.stock != null ? ` (현재고 ${fmt(r.stock)})` : ''), 'ok');
+    if (navigator.vibrate) navigator.vibrate(120);
+    S.sel = null; $('memo').value = ''; $('qty').value = 1;
+    renderItemCard(); renderRecent();
+    if (S.admin) loadAdmin();
+  } catch (e) { toast(e.message, 'err'); }
+  updateSubmit();
+}
+
+/* 이 기기에서 오늘 등록한 내역 */
+function todayKey() { const d = new Date(); return 'bj_recent_' + d.getFullYear() + (d.getMonth() + 1) + d.getDate(); }
+function addRecent(r) {
+  let a = []; try { a = JSON.parse(store.get(todayKey()) || '[]'); } catch (e) {}
+  a.unshift({ t: r.time, type: r.type, name: r.name, qty: r.qty, unit: r.unit });
+  store.set(todayKey(), JSON.stringify(a.slice(0, 20)));
+}
+function renderRecent() {
+  let a = []; try { a = JSON.parse(store.get(todayKey()) || '[]'); } catch (e) {}
+  $('recentCard').hidden = !a.length;
+  $('recent').innerHTML = a.map(x => `<div class="li"><div class="l"><div class="t">${esc(x.name)}</div><div class="s">${esc(x.t)}</div></div>
+    <div class="r"><span class="bd ${x.type === '입고' ? 'in' : 'out'}">${esc(x.type)}</span> <b>${fmt(x.qty)}</b> ${esc(x.unit)}</div></div>`).join('');
+}
+
+/* ---------- 현재고 ---------- */
+function badge(st) { return `<span class="bd ${st === '정상' ? 'ok' : st === '부족' ? 'warn' : 'bad'}">${esc(st)}</span>`; }
+function renderStock() {
+  const all = S.stock;
+  const cnt = (st) => all.filter(x => x.status === st).length;
+  $('sum').innerHTML = [['', '전체 품목', all.length], ['부족', '안전재고 미만', cnt('부족')], ['재고없음', '재고 없음', cnt('재고없음')]]
+    .map(([f, l, n]) => `<div data-f="${f}" class="${S.stockF === f ? 'on' : ''}"><b style="color:${f === '부족' ? 'var(--warn)' : f ? 'var(--bad)' : 'var(--green)'}">${n}</b><span>${l}</span></div>`).join('');
+  const q = $('stockSearch').value.trim().toLowerCase();
+  const rows = all.filter(x => (!S.stockF || x.status === S.stockF) && (!q || (x.name + ' ' + x.code + ' ' + x.spec + ' ' + x.cat + ' ' + x.loc).toLowerCase().includes(q)));
+  $('stockList').innerHTML = rows.length ? rows.map(x => `<div class="li">
+      <div class="l"><div class="t">${esc(x.name)} <small class="muted">${esc(x.spec)}</small></div>
+      <div class="s">${esc(x.code)} · ${esc(x.loc || '-')} · 기초 ${fmt(x.base)} / 입고 ${fmt(x.inQty)} / 출고 ${fmt(x.outQty)} · 안전 ${fmt(x.safety)}</div></div>
+      <div class="r"><div class="big">${fmt(x.stock)} <small class="muted">${esc(x.unit)}</small></div>${badge(x.status)}</div></div>`).join('')
+    : '<p class="muted">해당 품목이 없습니다.</p>';
+}
+
+/* ---------- 이력 ---------- */
+function renderLogs() {
+  const q = $('logSearch').value.trim().toLowerCase();
+  const rows = S.logs.filter(x => {
+    if (S.logF === '취소' ? x.status !== '취소' : (S.logF && (x.type !== S.logF || x.status === '취소'))) return false;
+    return !q || (x.name + ' ' + x.code + ' ' + x.worker + ' ' + x.place + ' ' + x.memo).toLowerCase().includes(q);
+  });
+  $('logList').innerHTML = rows.length ? rows.map(x => {
+    const cx = x.status === '취소';
+    return `<div class="li ${cx ? 'cx' : ''}">
+      <div class="l"><div class="t">${esc(x.name)}</div>
+      <div class="s">${esc(x.time)} · ${esc(x.worker)} · ${esc(x.place)}${x.memo ? ' · ' + esc(x.memo) : ''}</div></div>
+      <div class="r"><span class="bd ${cx ? 'cx' : x.type === '입고' ? 'in' : 'out'}">${cx ? '취소' : esc(x.type)}</span>
+      <div class="big">${x.type === '입고' ? '+' : '−'}${fmt(x.qty)} <small class="muted">${esc(x.unit)}</small></div>
+      ${cx ? '' : `<button class="xbtn" data-id="${esc(x.id)}">취소</button>`}</div></div>`;
+  }).join('') : '<p class="muted">이력이 없습니다.</p>';
+}
+
+async function cancelLog(btn) {
+  if (!btn.classList.contains('arm')) {
+    btn.classList.add('arm'); btn.textContent = '한번 더 누르면 취소';
+    setTimeout(() => { btn.classList.remove('arm'); btn.textContent = '취소'; }, 3000);
+    return;
+  }
+  btn.disabled = true;
+  try { await api('apiCancel', S.pin, btn.dataset.id); toast('취소 처리했습니다.', 'ok'); await loadAdmin(); }
+  catch (e) { toast(e.message, 'err'); btn.disabled = false; }
+}
+
+/* ---------- QR ---------- */
+function baseUrl() { return String(S.appUrl || BOOT.appUrl || '').split('?')[0]; }
+function itemUrl(code) { return baseUrl() + '?item=' + encodeURIComponent(code); }
+function qrDataUrl(text, size) {
+  if (typeof QRCode === 'undefined') return '';
+  const d = document.createElement('div');
+  new QRCode(d, { text, width: size || 256, height: size || 256, correctLevel: QRCode.CorrectLevel.M });
+  const cv = d.querySelector('canvas');
+  return cv ? cv.toDataURL('image/png') : (d.querySelector('img') || {}).src || '';
+}
+function qrImg(text) { const u = qrDataUrl(text); return u ? `<img src="${u}" alt="QR">` : '<span class="muted">QR 생성 불가</span>'; }
+
+function renderQr() {
+  $('qrUser').innerHTML = qrImg(baseUrl());
+  $('qrAdmin').innerHTML = qrImg(baseUrl() + '?mode=admin');
+  const cats = [...new Set(S.items.map(i => i.cat))];
+  const cur = $('qrCat').value;
+  $('qrCat').innerHTML = '<option value="">전체 분류</option>' + cats.map(c => `<option ${c === cur ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  renderQrItems();
+}
+function qrItemsList() { const c = $('qrCat').value; return S.items.filter(i => !c || i.cat === c); }
+function renderQrItems() {
+  $('qrItems').innerHTML = qrItemsList().map(i => `<div class="qrbox"><div class="q">${qrImg(itemUrl(i.code))}</div>
+    <b>${esc(i.name)}</b><div class="muted">${esc(i.code)} · ${esc(i.spec)}</div></div>`).join('');
+}
+
+function printHtml(title, body, css) {
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>
+    @page{size:A4;margin:10mm} *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{margin:0;font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#404040}
+    ${css}</style></head><body>${body}<script>window.onload=function(){setTimeout(function(){window.print()},500)}<\/script></body></html>`;
+  const w = window.open('', '_blank');
+  if (w) { w.document.open(); w.document.write(html); w.document.close(); }
+  else toast('팝업이 차단되었습니다. 팝업을 허용한 뒤 다시 눌러 주세요.', 'err');
+}
+function printItems() {
+  const list = qrItemsList();
+  if (!list.length) return toast('인쇄할 품목이 없습니다.', 'err');
+  const body = '<div class="g">' + list.map(i => `<div class="lb">
+     <div class="hd">${logoSvg('#FFFFFF', 15)}<span>부자재</span></div>
+     <div class="bd"><img src="${qrDataUrl(itemUrl(i.code), 300)}">
+     <div class="tx"><div class="n">${esc(i.name)}</div><div class="s">${esc(i.spec)}</div>
+     <div class="c">${esc(i.code)}</div><div class="s">${esc(i.unit)}${i.loc ? ' · 위치 ' + esc(i.loc) : ''}</div></div></div></div>`).join('') + '</div>';
+  printHtml('품목 QR 라벨', body, `.g{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+    .lb{border:1.5px solid #005B4A;border-radius:2mm;overflow:hidden;height:44mm;break-inside:avoid}
+    .hd{background:#005B4A;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:1.6mm 3mm;height:7mm;box-sizing:border-box}
+    .hd svg{height:4mm;width:auto}.hd span{font-size:9pt;font-weight:600}
+    .bd{display:flex;gap:3mm;align-items:center;padding:2mm 3mm}
+    .bd img{width:31mm;height:31mm;flex:none}.tx{min-width:0}
+    .n{font-size:14pt;font-weight:800;line-height:1.2;color:#00392F}
+    .s{font-size:9.5pt;color:#404040;margin-top:1mm}
+    .c{display:inline-block;font-size:12pt;font-weight:700;margin-top:2mm;letter-spacing:.5px;background:#E6FF96;color:#00392F;padding:.5mm 2mm;border-radius:1mm}`);
+}
+function printAccess() {
+  const box = (t, s, u) => `<div class="b"><div class="hd">${logoSvg('#FFFFFF', 30)}</div>
+    <div class="t">${t}</div><img src="${qrDataUrl(u, 500)}"><div class="s">${s}</div></div>`;
+  printHtml('접속용 QR', box(esc(BOOT.title || '부자재 재고관리') + '<br>작업자 출고등록', '휴대폰 카메라로 찍어 접속하세요', baseUrl())
+    + box('부자재 재고관리<br>관리자 전용', '입고 · 출고 · 현재고 관리', baseUrl() + '?mode=admin'),
+    `.b{text-align:center;border:2px solid #005B4A;border-radius:4mm;overflow:hidden;margin:0 auto 8mm;width:125mm;break-inside:avoid}
+     .hd{background:#005B4A;padding:5mm 0}.hd svg{height:8mm;width:auto}
+     .t{font-size:21pt;font-weight:800;color:#00392F;margin-top:5mm;line-height:1.3}
+     .b img{width:78mm;height:78mm;margin:4mm 0}
+     .s{font-size:13pt;font-weight:600;color:#00392F;background:#E6FF96;padding:3mm 0}`);
+}
+
+/* ---------- QR 리더 (입·출고 화면에 들어오면 자동 실행, 갖다 대면 자동 인식) ---------- */
+const cam = { inst: null, state: 'off', failed: false, last: '', lastT: 0 };
+let syncT, actx;
+function syncScanner() { clearTimeout(syncT); syncT = setTimeout(reconcileScanner, 60); }
+function wantScanner() { return !$('vTx').hidden && !S.sel && !cam.failed && document.visibilityState === 'visible'; }
+async function reconcileScanner() {
+  const want = wantScanner();
+  if (want && cam.state === 'off') await startCam();
+  else if (!want && cam.state === 'on') await stopCam();
+}
+function scanUi(mode, msg) {
+  $('scanHint').hidden = mode === 'fail';
+  $('scanFail').hidden = mode !== 'fail';
+  if (mode === 'fail') $('scanFailMsg').innerHTML = msg;
+  else $('scanHintTx').textContent = mode === 'on' ? 'QR 리더 작동 중 · 품목 QR을 갖다 대세요' : 'QR 리더 준비 중…';
+}
+async function startCam() {
+  if (typeof Html5Qrcode === 'undefined') {
+    cam.failed = true;
+    scanUi('fail', 'QR 리더를 불러오지 못했습니다.<br>인터넷 연결을 확인하거나 아래에서 품목을 검색해 주세요.');
+    return;
+  }
+  cam.state = 'starting'; scanUi('starting');
+  try {
+    if (!cam.inst) cam.inst = new Html5Qrcode('reader', {
+      formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+      experimentalFeatures: { useBarCodeDetectorIfSupported: true }, verbose: false });
+    await cam.inst.start({ facingMode: 'environment' },
+      { fps: 15, aspectRatio: 1, qrbox: (w, h) => { const n = Math.floor(Math.min(w, h) * 0.72); return { width: n, height: n }; } },
+      onScanned, () => {});
+    cam.state = 'on'; cam.lastT = Date.now(); scanUi('on');
+  } catch (e) {
+    cam.state = 'off'; cam.failed = true;
+    try { cam.inst && cam.inst.clear(); } catch (x) {}
+    cam.inst = null;
+    const denied = /NotAllowed|Permission/i.test(String((e && (e.name || e.message)) || e));
+    scanUi('fail', denied
+      ? '카메라 사용이 허용되지 않았습니다.<br>주소창의 설정(자물쇠) → <b>카메라 허용</b> 후 [다시 시도]를 눌러 주세요.'
+      : '이 화면에서는 카메라를 열 수 없습니다.<br>[사진으로 인식]을 누르거나, 휴대폰 기본 카메라로 QR을 찍거나, 아래에서 품목을 검색해 주세요.');
+    return;
+  }
+  syncScanner(); // 켜는 동안 화면이 바뀌었으면 다시 맞춤
+}
+async function stopCam() {
+  cam.state = 'stopping';
+  try { await cam.inst.stop(); } catch (e) {}
+  cam.state = 'off';
+  syncScanner();
+}
+function beep() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = 1800; g.gain.value = 0.08; o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + 0.09);
+  } catch (e) {}
+}
+function onScanned(text) {
+  let code = String(text || '').trim();
+  try { const u = new URL(code); code = u.searchParams.get('item') || code; } catch (e) {}
+  const now = Date.now();
+  if (code === cam.last && now - cam.lastT < 2500) return;   // 같은 QR 연속 인식 방지
+  cam.last = code; cam.lastT = now;
+  if (!findItem(code)) { toast('등록되지 않은 QR입니다: ' + code, 'err'); return; }
+  beep();
+  if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(80);
+  selectByCode(code);
+}
+async function scanFromFile(file) {
+  if (!file) return;
+  try {
+    const f = new Html5Qrcode('qrFileTmp');
+    const text = await f.scanFile(file, false);
+    cam.last = ''; onScanned(text);
+  } catch (e) { toast('사진에서 QR을 찾지 못했습니다. 크고 선명하게 다시 찍어 주세요.', 'err'); }
+  $('scanFile').value = '';
+}
+
+/* ---------- 이벤트 ---------- */
+$('btnCamRetry').onclick = () => { cam.failed = false; scanUi('starting'); syncScanner(); };
+document.addEventListener('visibilitychange', syncScanner);
+$('scanFile').onchange = (e) => scanFromFile(e.target.files[0]);
+$('search').oninput = renderPicker;
+$('search').onfocus = renderPicker;
+$('search').onclick = renderPicker;
+document.addEventListener('click', (e) => { if (document.body.contains(e.target) && !$('pickerWrap').contains(e.target)) $('plist').hidden = true; });
+$('plist').onclick = (e) => { const d = e.target.closest('[data-code]'); if (d) selectByCode(d.dataset.code); };
+$('qMinus').onclick = () => { $('qty').value = Math.max(1, (Number($('qty').value) || 1) - 1); updateSubmit(); };
+$('qPlus').onclick = () => { $('qty').value = (Number($('qty').value) || 0) + 1; updateSubmit(); };
+$('qty').oninput = updateSubmit;
+$('places').onclick = (e) => {
+  const b = e.target.closest('[data-p]'); if (!b) return;
+  S.place = b.dataset.p; store.set(S.type === '입고' ? 'bj_src' : 'bj_place', S.place);
+  document.querySelectorAll('#places button').forEach(x => x.classList.toggle('on', x === b));
+};
+$('typeSeg').onclick = (e) => { const b = e.target.closest('[data-type]'); if (!b) return; S.type = b.dataset.type; store.set('bj_type', S.type); applyType(); };
+$('btnSubmit').onclick = submit;
+$('tabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); };
+$('btnLogin').onclick = async () => { const ok = await tryLogin($('pinInp').value.trim()); if (ok && BOOT.item) selectByCode(BOOT.item, true); };
+$('pinInp').onkeydown = (e) => { if (e.key === 'Enter') $('btnLogin').click(); };
+$('btnLogout').onclick = () => { store.set('bj_pin', null); setUserMode(); toast('로그아웃했습니다.'); };
+$('toAdmin').onclick = (e) => { e.preventDefault(); show('vLogin'); setTimeout(() => $('pinInp').focus(), 50); };
+$('toUser').onclick = (e) => { e.preventDefault(); setUserMode(); };
+$('stockSearch').oninput = renderStock;
+$('sum').onclick = (e) => { const d = e.target.closest('[data-f]'); if (!d) return; S.stockF = d.dataset.f; renderStock(); };
+$('btnReload').onclick = async () => { await loadAdmin(); toast('최신 재고로 갱신했습니다.'); };
+$('logSearch').oninput = renderLogs;
+$('logFilter').onclick = (e) => {
+  const b = e.target.closest('[data-f]'); if (!b) return; S.logF = b.dataset.f;
+  document.querySelectorAll('#logFilter button').forEach(x => x.classList.toggle('on', x === b)); renderLogs();
+};
+$('logList').onclick = (e) => { const b = e.target.closest('.xbtn'); if (b) cancelLog(b); };
+$('qrCat').onchange = renderQrItems;
+$('btnPrintItems').onclick = printItems;
+$('btnPrintAccess').onclick = printAccess;
+
+start();
+</script>
+</body>
+</html>
