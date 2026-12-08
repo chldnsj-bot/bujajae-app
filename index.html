@@ -100,6 +100,8 @@
   .sum div.on{outline:2px solid var(--green)}
   .xbtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;font-size:12.5px;cursor:pointer;margin-top:4px}
   .xbtn.arm{background:var(--bad);border-color:var(--bad);color:#fff}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+  .qrimg{display:block;width:100%;max-width:300px;margin:12px auto 6px;border:1px solid var(--line);border-radius:12px}
   .qrgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
   .qrbox{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:#fff}
   .qrbox .q{display:flex;justify-content:center;margin:6px 0}
@@ -147,7 +149,7 @@
     <button data-tab="tx" class="on">입·출고</button>
     <button data-tab="stock">현재고</button>
     <button data-tab="log">이력</button>
-    <button data-tab="qr">QR</button>
+    <button data-tab="qr">품목·QR</button>
   </nav>
 
   <!-- 입출고 등록 -->
@@ -234,12 +236,40 @@
 
   <!-- QR -->
   <section id="vQr" hidden>
+    <div class="card" id="addCard">
+      <b>신규 품목 등록</b>
+      <p class="muted" style="margin:4px 0 0">등록하면 품목 QR 이미지가 바로 만들어집니다. 품목코드는 비워 두면 자동으로 붙습니다.</p>
+      <label class="lb">품목명 *</label>
+      <input id="niName" class="inp" maxlength="60" placeholder="예: 포장박스(특대)">
+      <div class="grid2">
+        <div><label class="lb">분류</label><input id="niCat" class="inp" list="dlCat" maxlength="30" placeholder="포장재"></div>
+        <div><label class="lb">규격</label><input id="niSpec" class="inp" maxlength="60" placeholder="700x500x400"></div>
+        <div><label class="lb">단위</label><input id="niUnit" class="inp" list="dlUnit" maxlength="10" placeholder="EA"></div>
+        <div><label class="lb">보관위치</label><input id="niLoc" class="inp" maxlength="30" placeholder="A-1"></div>
+        <div><label class="lb">안전재고</label><input id="niSafety" class="inp" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+        <div><label class="lb">현재 수량(기초재고)</label><input id="niBase" class="inp" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+      </div>
+      <label class="lb">품목코드 (선택)</label>
+      <input id="niCode" class="inp" maxlength="30" placeholder="비우면 자동 (예: BJ-017)" autocapitalize="characters">
+      <datalist id="dlCat"></datalist>
+      <datalist id="dlUnit"><option>EA</option><option>BOX</option><option>ROLL</option><option>장</option><option>켤레</option><option>개</option><option>CAN</option><option>KG</option><option>M</option><option>SET</option></datalist>
+      <button class="submit in" id="btnAddItem">품목 등록 + QR 만들기</button>
+    </div>
+    <div class="card" id="newQrCard" hidden>
+      <b style="color:var(--green)">✓ 등록 완료</b>
+      <img id="newQrImg" class="qrimg" alt="품목 QR">
+      <p class="muted" style="text-align:center;margin:0">휴대폰에서는 이미지를 길게 눌러 저장할 수도 있습니다.</p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="btnNewQrDown" style="flex:1">이미지 다운로드</button>
+        <button class="btn ghost" id="btnNewQrMore" style="flex:1">다음 품목 등록</button>
+      </div>
+    </div>
     <div class="card">
       <b>접속용 QR</b>
       <p class="muted" style="margin:4px 0 0">휴대폰 카메라로 찍으면 바로 앱이 열립니다. 작업장에 붙여 두세요.</p>
       <div class="qrgrid">
-        <div class="qrbox"><b>작업자 (출고)</b><div class="q" id="qrUser"></div></div>
-        <div class="qrbox"><b>관리자</b><div class="q" id="qrAdmin"></div></div>
+        <div class="qrbox"><b>작업자 (출고)</b><div class="q" id="qrUser"></div><button class="xbtn" id="dlUser">이미지 저장</button></div>
+        <div class="qrbox"><b>관리자</b><div class="q" id="qrAdmin"></div><button class="xbtn" id="dlAdmin">이미지 저장</button></div>
       </div>
       <button class="btn" id="btnPrintAccess" style="width:100%;margin-top:10px">접속용 QR 인쇄</button>
     </div>
@@ -531,12 +561,73 @@ function renderQr() {
   const cats = [...new Set(S.items.map(i => i.cat))];
   const cur = $('qrCat').value;
   $('qrCat').innerHTML = '<option value="">전체 분류</option>' + cats.map(c => `<option ${c === cur ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  $('dlCat').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
   renderQrItems();
 }
 function qrItemsList() { const c = $('qrCat').value; return S.items.filter(i => !c || i.cat === c); }
 function renderQrItems() {
   $('qrItems').innerHTML = qrItemsList().map(i => `<div class="qrbox"><div class="q">${qrImg(itemUrl(i.code))}</div>
-    <b>${esc(i.name)}</b><div class="muted">${esc(i.code)} · ${esc(i.spec)}</div></div>`).join('');
+    <b>${esc(i.name)}</b><div class="muted">${esc(i.code)} · ${esc(i.spec)}</div>
+    <button class="xbtn" data-dl="${esc(i.code)}">이미지 저장</button></div>`).join('');
+}
+
+/* ---------- 품목 QR 이미지 (QR + 품명) ---------- */
+function loadImg(src) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; }); }
+function itemQrPng(it) { return qrCardPng(itemUrl(it.code), it.name, [it.code, it.spec].filter(Boolean).join(' · ')); }
+/* QR 아래에 제목·보조문구를 넣은 PNG (품목 QR, 접속용 QR 공용) */
+async function qrCardPng(url, title, sub) {
+  try { await document.fonts.ready; } catch (e) {}
+  const W = 600, Q = 480, M = 60, H = 700;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
+  const src = qrDataUrl(url, Q);
+  if (!src) throw new Error('QR을 만들 수 없습니다. 인터넷 연결을 확인해 주세요.');
+  g.imageSmoothingEnabled = false;
+  g.drawImage(await loadImg(src), M, M, Q, Q);
+  const font = (w, px) => `${w} ${px}px Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif`;
+  g.textAlign = 'center'; g.fillStyle = '#00392F';
+  let px = 46; g.font = font(800, px);
+  while (g.measureText(title).width > W - 40 && px > 22) { px -= 2; g.font = font(800, px); }
+  g.fillText(title, W / 2, M + Q + 66);
+  g.fillStyle = '#6E797E'; px = 24; g.font = font(500, px);
+  while (g.measureText(sub || '').width > W - 40 && px > 14) { px -= 1; g.font = font(500, px); }
+  g.fillText(sub || '', W / 2, M + Q + 106);
+  g.fillStyle = '#005B4A'; g.fillRect(0, H - 10, W, 10);
+  return cv.toDataURL('image/png');
+}
+async function downloadImg(dataUrl, filename) {
+  let href = dataUrl, blobUrl = null;
+  try { blobUrl = URL.createObjectURL(await (await fetch(dataUrl)).blob()); href = blobUrl; } catch (e) {}
+  const a = document.createElement('a'); a.href = href; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  if (blobUrl) setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+}
+function qrFileName(it) { return (it.code + '_' + it.name).replace(/[\\/:*?"<>|\s]+/g, '_') + '.png'; }
+async function saveItemQr(code) {
+  const it = findItem(code); if (!it) return;
+  try { downloadImg(await itemQrPng(it), qrFileName(it)); toast(it.name + ' QR 이미지를 저장했습니다.', 'ok'); }
+  catch (e) { toast(e.message, 'err'); }
+}
+
+let newItem = null;
+async function addItem() {
+  const v = (id) => $(id).value.trim();
+  const req = { name: v('niName'), cat: v('niCat'), spec: v('niSpec'), unit: v('niUnit'), loc: v('niLoc'),
+                safety: v('niSafety') || 0, base: v('niBase') || 0, code: v('niCode') };
+  if (!req.name) { toast('품목명을 입력해 주세요.', 'err'); $('niName').focus(); return; }
+  const b = $('btnAddItem'); b.disabled = true; b.textContent = '등록 중…';
+  try {
+    const it = await api('apiAddItem', S.pin, req);
+    S.items.push(it); newItem = it;
+    ['niName','niSpec','niLoc','niSafety','niBase','niCode'].forEach(id => $(id).value = '');
+    $('newQrImg').src = await itemQrPng(it);
+    $('newQrCard').hidden = false; $('addCard').hidden = true;
+    renderQr(); loadAdmin();
+    $('newQrCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast(`${it.name} (${it.code}) 등록 완료`, 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+  b.disabled = false; b.textContent = '품목 등록 + QR 만들기';
 }
 
 function printHtml(title, body, css) {
@@ -692,6 +783,20 @@ $('logFilter').onclick = (e) => {
 };
 $('logList').onclick = (e) => { const b = e.target.closest('.xbtn'); if (b) cancelLog(b); };
 $('qrCat').onchange = renderQrItems;
+$('qrItems').onclick = (e) => { const b = e.target.closest('[data-dl]'); if (b) saveItemQr(b.dataset.dl); };
+$('btnAddItem').onclick = addItem;
+async function saveAccessQr(admin) {
+  const url = baseUrl() + (admin ? '?mode=admin' : '');
+  try {
+    downloadImg(await qrCardPng(url, admin ? '부자재 재고관리 · 관리자' : '부자재 재고관리 · 작업자 출고', url),
+                admin ? '접속QR_관리자.png' : '접속QR_작업자.png');
+    toast('접속용 QR 이미지를 저장했습니다.', 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+}
+$('dlUser').onclick = () => saveAccessQr(false);
+$('dlAdmin').onclick = () => saveAccessQr(true);
+$('btnNewQrDown').onclick = () => { if (newItem) downloadImg($('newQrImg').src, qrFileName(newItem)); };
+$('btnNewQrMore').onclick = () => { $('newQrCard').hidden = true; $('addCard').hidden = false; $('niName').focus(); };
 $('btnPrintItems').onclick = printItems;
 $('btnPrintAccess').onclick = printAccess;
 
