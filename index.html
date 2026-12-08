@@ -22,7 +22,7 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--text);
-    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans Myanmar","Myanmar Text",Padauk,"Noto Sans Devanagari","Nirmala UI",sans-serif;
     font-size:16px;-webkit-tap-highlight-color:transparent}
   button,input,select{font:inherit;color:inherit}
   [hidden]{display:none!important}
@@ -37,7 +37,7 @@
   .mode.admin{background:var(--lime);color:var(--deep);font-weight:700}
   .hbtn{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:8px;padding:5px 10px;font-size:13px;cursor:pointer}
   nav.tabs{position:sticky;top:64px;z-index:15;background:var(--bg);padding:10px 0 6px;display:flex;gap:6px}
-  nav.tabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 0;font-size:15px;font-weight:600;color:var(--sub);cursor:pointer}
+  nav.tabs button{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 3px;font-size:14.5px;line-height:1.25;font-weight:600;color:var(--sub);cursor:pointer}
   nav.tabs button.on{background:var(--green);border-color:var(--green);color:#fff}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:12px}
   .seg{display:flex;background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
@@ -121,66 +121,73 @@
   .pin{font-size:28px;text-align:center;letter-spacing:10px}
   .foot{text-align:center;margin-top:24px}
   .foot a{color:var(--sub);font-size:13px}
+  /* 언어 선택 */
+  .langsel{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:5px 4px;font-size:13px;max-width:96px;cursor:pointer}
+  .langsel option{color:#404040;background:#fff}
+  .hint{font-size:12.5px;color:var(--sub);margin-top:5px}
+  .item .orig{font-size:13px;color:var(--sub);margin-top:2px}
+  .seg button{line-height:1.25;padding:12px 4px}
 </style>
 </head>
 <body>
 <header class="top"><div class="in">
   <div class="brand"><span id="logoTop"></span><h1 id="ttl">부자재 재고관리</h1></div>
-  <span class="mode" id="modeBadge">사용자</span>
-  <button class="hbtn" id="btnLogout" hidden>로그아웃</button>
+  <select class="langsel" id="langSel" aria-label="Language"></select>
+  <span class="mode" id="modeBadge">작업자</span>
+  <button class="hbtn" id="btnLogout" data-i="logout" hidden>로그아웃</button>
 </div></header>
 
 <div class="wrap">
-  <div class="loading" id="vLoading">불러오는 중…</div>
+  <div class="loading" id="vLoading" data-i="loading">불러오는 중…</div>
 
   <!-- 관리자 로그인 -->
   <section id="vLogin" hidden>
     <div class="card">
-      <h2 style="margin:0 0 4px;font-size:20px">관리자 로그인</h2>
-      <p class="muted" style="margin:0">관리자 비밀번호를 입력해 주세요.</p>
+      <h2 style="margin:0 0 4px;font-size:20px" data-i="loginTitle"></h2>
+      <p class="muted" style="margin:0" data-i="loginDesc"></p>
       <input id="pinInp" class="inp pin" type="password" inputmode="numeric" autocomplete="off" style="margin-top:14px">
-      <button class="submit in" id="btnLogin" style="margin-top:12px">로그인</button>
+      <button class="submit in" id="btnLogin" style="margin-top:12px" data-i="login"></button>
     </div>
-    <div class="foot"><a href="#" id="toUser">작업자(출고) 화면으로 이동</a></div>
+    <div class="foot"><a href="#" id="toUser" data-i="toUser"></a></div>
   </section>
 
   <!-- 관리자 탭 -->
   <nav class="tabs" id="tabs" hidden>
-    <button data-tab="tx" class="on">입·출고</button>
-    <button data-tab="stock">현재고</button>
-    <button data-tab="log">이력</button>
-    <button data-tab="qr">품목·QR</button>
+    <button data-tab="tx" class="on" data-i="tabTx"></button>
+    <button data-tab="stock" data-i="tabStock"></button>
+    <button data-tab="log" data-i="tabLog"></button>
+    <button data-tab="qr" data-i="tabQr"></button>
   </nav>
 
   <!-- 입출고 등록 -->
   <section id="vTx" hidden>
     <div class="seg" id="typeSeg" hidden style="margin-top:12px">
-      <button data-type="입고" class="in">입고</button>
-      <button data-type="출고" class="out on">출고</button>
+      <button data-type="입고" class="in" data-i="in"></button>
+      <button data-type="출고" class="out on" data-i="out"></button>
     </div>
 
     <div class="card">
       <div class="scanbox" id="scanBox">
         <div id="reader"></div>
-        <div class="scanhint" id="scanHint"><span class="dot"></span><span id="scanHintTx">QR 리더 준비 중…</span></div>
+        <div class="scanhint" id="scanHint"><span class="dot"></span><span id="scanHintTx"></span></div>
         <div class="scanfail" id="scanFail" hidden>
           <div id="scanFailMsg"></div>
           <div class="row">
-            <button class="btn" type="button" id="btnCamRetry">다시 시도</button>
-            <label class="btn ghost">사진으로 인식<input type="file" accept="image/*" capture="environment" id="scanFile" hidden></label>
+            <button class="btn" type="button" id="btnCamRetry" data-i="retry"></button>
+            <label class="btn ghost"><span data-i="scanPhoto"></span><input type="file" accept="image/*" capture="environment" id="scanFile" hidden></label>
           </div>
         </div>
         <div id="qrFileTmp" style="display:none"></div>
       </div>
 
-      <label class="lb">품목 (QR이 없으면 검색해서 선택)</label>
+      <label class="lb" data-i="itemLb"></label>
       <div class="picker" id="pickerWrap">
-        <input id="search" class="inp" placeholder="품목명 또는 코드 검색" autocomplete="off">
+        <input id="search" class="inp" data-ph="searchPh" autocomplete="off">
         <div class="plist" id="plist" hidden></div>
       </div>
       <div class="item" id="itemCard" hidden></div>
 
-      <label class="lb">수량</label>
+      <label class="lb" data-i="qty"></label>
       <div class="qty">
         <button type="button" id="qMinus">−</button>
         <input id="qty" class="inp" type="number" inputmode="decimal" min="0" value="1">
@@ -188,24 +195,27 @@
         <span class="unit" id="qUnit">EA</span>
       </div>
 
-      <label class="lb" id="placeLb">사용처</label>
-      <div class="chips" id="places"></div>
+      <div id="srcWrap" hidden>
+        <label class="lb" data-i="srcLb"></label>
+        <div class="chips" id="places"></div>
+      </div>
 
-      <label class="lb">담당자</label>
-      <input id="worker" class="inp" placeholder="이름" maxlength="30">
+      <label class="lb" data-i="worker"></label>
+      <input id="worker" class="inp" data-ph="workerPh" maxlength="30">
+      <div class="hint" data-i="wkHint"></div>
 
-      <label class="lb">비고 (선택)</label>
-      <input id="memo" class="inp" placeholder="메모" maxlength="200">
+      <label class="lb" data-i="memo"></label>
+      <input id="memo" class="inp" data-ph="memoPh" maxlength="200">
 
-      <button class="submit out" id="btnSubmit" disabled>출고 등록</button>
+      <button class="submit out" id="btnSubmit" disabled></button>
     </div>
 
     <div class="card" id="recentCard" hidden>
-      <div class="row"><b style="flex:1">이 기기에서 오늘 등록한 내역</b></div>
+      <div class="row"><b style="flex:1" data-i="recentTtl"></b></div>
       <div class="list" id="recent"></div>
     </div>
 
-    <div class="foot" id="footUser"><a href="#" id="toAdmin">관리자 로그인</a></div>
+    <div class="foot" id="footUser"><a href="#" id="toAdmin" data-i="toAdmin"></a></div>
   </section>
 
   <!-- 현재고 -->
@@ -213,8 +223,8 @@
     <div class="sum" id="sum"></div>
     <div class="card">
       <div class="row">
-        <input id="stockSearch" class="inp" placeholder="품목 검색" style="flex:1">
-        <button class="btn ghost" id="btnReload">새로고침</button>
+        <input id="stockSearch" class="inp" data-ph="stockSearchPh" style="flex:1">
+        <button class="btn ghost" id="btnReload" data-i="reload"></button>
       </div>
       <div class="list" id="stockList" style="margin-top:6px"></div>
     </div>
@@ -224,61 +234,78 @@
   <section id="vLog" hidden>
     <div class="card">
       <div class="row">
-        <input id="logSearch" class="inp" placeholder="품목·담당자·사용처 검색" style="flex:1">
+        <input id="logSearch" class="inp" data-ph="logSearchPh" style="flex:1">
       </div>
       <div class="chips" id="logFilter" style="margin-top:10px">
-        <button data-f="" class="on">전체</button><button data-f="입고">입고</button><button data-f="출고">출고</button><button data-f="취소">취소</button>
+        <button data-f="" class="on" data-i="all"></button><button data-f="입고" data-i="in"></button><button data-f="출고" data-i="out"></button><button data-f="취소" data-i="cancel"></button>
       </div>
       <div class="list" id="logList" style="margin-top:6px"></div>
-      <p class="muted">최근 300건까지 표시됩니다. 전체 이력은 스프레드시트 '입출고이력' 시트에서 볼 수 있습니다.</p>
+      <p class="muted" data-i="logNote"></p>
     </div>
   </section>
 
   <!-- QR -->
   <section id="vQr" hidden>
     <div class="card" id="addCard">
-      <b>신규 품목 등록</b>
-      <p class="muted" style="margin:4px 0 0">등록하면 품목 QR 이미지가 바로 만들어집니다. 품목코드는 비워 두면 자동으로 붙습니다.</p>
-      <label class="lb">품목명 *</label>
-      <input id="niName" class="inp" maxlength="60" placeholder="예: 포장박스(특대)">
+      <b data-i="addTtl"></b>
+      <p class="muted" style="margin:4px 0 0" data-i="addDesc"></p>
+      <label class="lb" data-i="niName"></label>
+      <input id="niName" class="inp" maxlength="60" data-ph="niNamePh">
       <div class="grid2">
-        <div><label class="lb">분류</label><input id="niCat" class="inp" list="dlCat" maxlength="30" placeholder="포장재"></div>
-        <div><label class="lb">규격</label><input id="niSpec" class="inp" maxlength="60" placeholder="700x500x400"></div>
-        <div><label class="lb">단위</label><input id="niUnit" class="inp" list="dlUnit" maxlength="10" placeholder="EA"></div>
-        <div><label class="lb">보관위치</label><input id="niLoc" class="inp" maxlength="30" placeholder="A-1"></div>
-        <div><label class="lb">안전재고</label><input id="niSafety" class="inp" type="number" inputmode="decimal" min="0" placeholder="0"></div>
-        <div><label class="lb">현재 수량(기초재고)</label><input id="niBase" class="inp" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+        <div><label class="lb" data-i="niCat"></label><input id="niCat" class="inp" list="dlCat" maxlength="30" data-ph="niCatPh"></div>
+        <div><label class="lb" data-i="niSpec"></label><input id="niSpec" class="inp" maxlength="60" placeholder="700x500x400"></div>
+        <div><label class="lb" data-i="niUnit"></label><input id="niUnit" class="inp" list="dlUnit" maxlength="10" placeholder="EA"></div>
+        <div><label class="lb" data-i="niLoc"></label><input id="niLoc" class="inp" maxlength="30" placeholder="A-1"></div>
+        <div><label class="lb" data-i="niSafety"></label><input id="niSafety" class="inp" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+        <div><label class="lb" data-i="niBase"></label><input id="niBase" class="inp" type="number" inputmode="decimal" min="0" placeholder="0"></div>
       </div>
-      <label class="lb">품목코드 (선택)</label>
-      <input id="niCode" class="inp" maxlength="30" placeholder="비우면 자동 (예: BJ-017)" autocapitalize="characters">
+      <label class="lb" data-i="niCode"></label>
+      <input id="niCode" class="inp" maxlength="30" data-ph="niCodePh" autocapitalize="characters">
       <datalist id="dlCat"></datalist>
-      <datalist id="dlUnit"><option>EA</option><option>BOX</option><option>ROLL</option><option>장</option><option>켤레</option><option>개</option><option>CAN</option><option>KG</option><option>M</option><option>SET</option></datalist>
-      <button class="submit in" id="btnAddItem">품목 등록 + QR 만들기</button>
+      <datalist id="dlUnit"><option>EA</option><option>BOX</option><option>ROLL</option><option>SET</option><option>KG</option><option>M</option><option>CAN</option></datalist>
+      <button class="submit in" id="btnAddItem" data-i="addBtn"></button>
     </div>
     <div class="card" id="newQrCard" hidden>
-      <b style="color:var(--green)">✓ 등록 완료</b>
-      <img id="newQrImg" class="qrimg" alt="품목 QR">
-      <p class="muted" style="text-align:center;margin:0">휴대폰에서는 이미지를 길게 눌러 저장할 수도 있습니다.</p>
+      <b style="color:var(--green)" data-i="addDone"></b>
+      <img id="newQrImg" class="qrimg" alt="QR">
+      <p class="muted" style="text-align:center;margin:0" data-i="longPress"></p>
       <div class="row" style="margin-top:12px">
-        <button class="btn" id="btnNewQrDown" style="flex:1">이미지 다운로드</button>
-        <button class="btn ghost" id="btnNewQrMore" style="flex:1">다음 품목 등록</button>
+        <button class="btn" id="btnNewQrDown" style="flex:1" data-i="imgDown"></button>
+        <button class="btn ghost" id="btnNewQrMore" style="flex:1" data-i="nextItem"></button>
       </div>
     </div>
+
+    <div class="card" id="wkCard">
+      <b data-i="wkTtl"></b>
+      <p class="muted" style="margin:4px 0 0" data-i="wkDesc"></p>
+      <div class="grid2">
+        <div><label class="lb" data-i="wkName"></label><input id="wkName" class="inp" maxlength="30" data-ph="wkNamePh" autocomplete="off"></div>
+        <div><label class="lb" data-i="wkLang"></label><select id="wkLang" class="inp"></select></div>
+      </div>
+      <button class="submit in" id="btnAddWk" data-i="wkAdd"></button>
+      <div id="wkNew" hidden>
+        <img id="wkNewImg" class="qrimg" alt="QR">
+        <p class="muted" style="text-align:center;margin:0" data-i="longPress"></p>
+        <button class="btn" id="btnWkNewDown" style="width:100%;margin-top:10px" data-i="imgDown"></button>
+      </div>
+      <div class="qrgrid" id="wkList"></div>
+    </div>
+
     <div class="card">
-      <b>접속용 QR</b>
-      <p class="muted" style="margin:4px 0 0">휴대폰 카메라로 찍으면 바로 앱이 열립니다. 작업장에 붙여 두세요.</p>
+      <b data-i="accTtl"></b>
+      <p class="muted" style="margin:4px 0 0" data-i="accDesc"></p>
       <div class="qrgrid">
-        <div class="qrbox"><b>작업자 (출고)</b><div class="q" id="qrUser"></div><button class="xbtn" id="dlUser">이미지 저장</button></div>
-        <div class="qrbox"><b>관리자</b><div class="q" id="qrAdmin"></div><button class="xbtn" id="dlAdmin">이미지 저장</button></div>
+        <div class="qrbox"><b data-i="accUser"></b><div class="q" id="qrUser"></div><button class="xbtn" id="dlUser" data-i="saveImg"></button></div>
+        <div class="qrbox"><b data-i="admin"></b><div class="q" id="qrAdmin"></div><button class="xbtn" id="dlAdmin" data-i="saveImg"></button></div>
       </div>
-      <button class="btn" id="btnPrintAccess" style="width:100%;margin-top:10px">접속용 QR 인쇄</button>
+      <button class="btn" id="btnPrintAccess" style="width:100%;margin-top:10px" data-i="printAcc"></button>
     </div>
     <div class="card">
-      <b>품목 QR 라벨</b>
-      <p class="muted" style="margin:4px 0 10px">각 부자재(보관 선반·박스)에 붙여 두면, 찍는 즉시 해당 품목 등록 화면이 열립니다.</p>
+      <b data-i="lblTtl"></b>
+      <p class="muted" style="margin:4px 0 10px" data-i="lblDesc"></p>
       <div class="row">
         <select id="qrCat" class="inp" style="flex:1"></select>
-        <button class="btn" id="btnPrintItems">라벨 인쇄</button>
+        <button class="btn" id="btnPrintItems" data-i="printLbl"></button>
       </div>
       <div class="qrgrid" id="qrItems"></div>
     </div>
@@ -293,7 +320,312 @@
 <script>
 const BOOT = (() => { const q = new URLSearchParams(location.search);
   return { mode: q.get('mode') === 'admin' ? 'admin' : 'user', item: (q.get('item') || '').slice(0, 50),
+           worker: (q.get('worker') || '').slice(0, 30), lang: q.get('lang') || '',
            appUrl: location.origin + location.pathname, title: '부자재 재고관리', hosted: true }; })();
+/* ---------- 화면 문구 (한국어·English·Русский·नेपाली·မြန်မာ·Oʻzbek) ---------- */
+const LANG_NAMES = { ko: '한국어', en: 'English', ru: 'Русский', ne: 'नेपाली', my: 'မြန်မာ', uz: 'Oʻzbek' };
+const I18N = {
+ko: {
+  wkTtl: '작업자 등록 QR', wkDesc: '작업자마다 QR을 만들어 나눠 주세요. 휴대폰 카메라나 앱의 QR 리더로 찍으면 담당자 이름과 화면 언어가 자동으로 입력됩니다.',
+  wkName: '작업자 이름', wkNamePh: '예: 홍길동', wkLang: '화면 언어', wkAdd: '작업자 등록 + QR 만들기', wkNone: '등록된 작업자가 없습니다.',
+  wkDel: '삭제', wkDelArm: '한번 더 누르면 삭제', wkAdded: '{n} 작업자 QR을 만들었습니다.', wkDeleted: '{n} 작업자를 삭제했습니다.',
+  wkSet: '담당자: {n}', wkQrSub: '작업자 QR · 찍으면 담당자 자동 입력', wkHint: '작업자 QR을 찍으면 자동으로 입력됩니다', needWkName: '작업자 이름을 입력해 주세요.',
+  e_DUP_WORKER: '이미 등록된 작업자입니다: {a0}', e_WK_NF: '작업자를 찾을 수 없습니다: {a0}', e_NO_WKNAME: '작업자 이름을 입력해 주세요.',
+  appTitle: '부자재 재고관리', loading: '불러오는 중…', user: '작업자', admin: '관리자', logout: '로그아웃', lang: '언어',
+  loginTitle: '관리자 로그인', loginDesc: '관리자 비밀번호를 입력해 주세요.', login: '로그인', toUser: '작업자(출고) 화면으로 이동',
+  tabTx: '입·출고', tabStock: '현재고', tabLog: '이력', tabQr: '품목·QR', in: '입고', out: '출고',
+  scanReady: 'QR 리더 준비 중…', scanOn: 'QR 리더 작동 중 · 품목 QR을 갖다 대세요', retry: '다시 시도', scanPhoto: '사진으로 인식',
+  itemLb: '품목 (QR이 없으면 검색해서 선택)', searchPh: '품목명 또는 코드 검색', qty: '수량', srcLb: '입고 구분',
+  worker: '담당자', workerPh: '이름', memo: '비고 (선택)', memoPh: '메모',
+  submitIn: '입고 등록', submitOut: '출고 등록', submitting: '등록 중…', recentTtl: '이 기기에서 오늘 등록한 내역', toAdmin: '관리자 로그인',
+  stockSearchPh: '품목 검색', reload: '새로고침', logSearchPh: '품목·담당자 검색', all: '전체', cancel: '취소',
+  logNote: "최근 300건까지 표시됩니다. 전체 이력은 스프레드시트 '입출고이력' 시트에서 볼 수 있습니다.",
+  addTtl: '신규 품목 등록', addDesc: '등록하면 품목 QR 이미지가 바로 만들어집니다. 품목코드는 비워 두면 자동으로 붙습니다.',
+  niName: '품목명 *', niNamePh: '예: 포장박스(특대)', niCat: '분류', niCatPh: '포장재', niSpec: '규격', niUnit: '단위', niLoc: '보관위치',
+  niSafety: '안전재고', niBase: '현재 수량(기초재고)', niCode: '품목코드 (선택)', niCodePh: '비우면 자동 (예: BJ-017)',
+  addBtn: '품목 등록 + QR 만들기', addDone: '✓ 등록 완료', longPress: '휴대폰에서는 이미지를 길게 눌러 저장할 수도 있습니다.',
+  imgDown: '이미지 다운로드', nextItem: '다음 품목 등록',
+  accTtl: '접속용 QR', accDesc: '휴대폰 카메라로 찍으면 바로 앱이 열립니다. 작업장에 붙여 두세요.', accUser: '작업자 (출고)',
+  saveImg: '이미지 저장', printAcc: '접속용 QR 인쇄',
+  lblTtl: '품목 QR 라벨', lblDesc: '각 부자재(보관 선반·박스)에 붙여 두면, 찍는 즉시 해당 품목 등록 화면이 열립니다.', printLbl: '라벨 인쇄', allCat: '전체 분류',
+  change: '변경', curStock: '현재고', loc: '위치', noResult: '검색 결과가 없습니다',
+  stOk: '정상', stLow: '부족', stNone: '재고없음', sumAll: '전체 품목', sumLow: '안전재고 미만', sumNone: '재고 없음',
+  stockLine: '기초 {b} / 입고 {i} / 출고 {o} · 안전 {s}',
+  noItems: '해당 품목이 없습니다.', noLogs: '이력이 없습니다.', cancelArm: '한번 더 누르면 취소', cancelled: '취소 처리했습니다.',
+  errConn: '서버에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요.', errResp: '서버 응답 오류: 웹앱 액세스 권한이 "모든 사용자"인지 확인해 주세요.',
+  errGen: '처리 중 오류가 발생했습니다.', noApi: '서버 주소가 설정되지 않았습니다.<br><b>config.js</b>에 Apps Script 웹앱 주소(…/exec)를 넣어 주세요.',
+  loadFail: '불러오기 실패: {m}', badPin: '비밀번호가 맞지 않습니다.', unknownCode: '등록되지 않은 QR/품목코드입니다: {c}', selected: '{n} 선택됨',
+  needWorker: '담당자 이름을 입력해 주세요.', needSrc: '입고 구분을 선택해 주세요.',
+  doneIn: '입고 완료: {n} {q} {u}', doneOut: '출고 완료: {n} {q} {u}', doneStock: ' (현재고 {s})',
+  qrFail: 'QR 생성 불가', qrMakeFail: 'QR을 만들 수 없습니다. 인터넷 연결을 확인해 주세요.', qrSaved: '{n} QR 이미지를 저장했습니다.',
+  needName: '품목명을 입력해 주세요.', added: '{n} ({c}) 등록 완료',
+  popup: '팝업이 차단되었습니다. 팝업을 허용한 뒤 다시 눌러 주세요.', noPrint: '인쇄할 품목이 없습니다.',
+  libFail: 'QR 리더를 불러오지 못했습니다.<br>인터넷 연결을 확인하거나 아래에서 품목을 검색해 주세요.',
+  camDenied: '카메라 사용이 허용되지 않았습니다.<br>주소창의 설정(자물쇠) → <b>카메라 허용</b> 후 [다시 시도]를 눌러 주세요.',
+  camFail: '이 화면에서는 카메라를 열 수 없습니다.<br>[사진으로 인식]을 누르거나, 휴대폰 기본 카메라로 QR을 찍거나, 아래에서 품목을 검색해 주세요.',
+  unknownQr: '등록되지 않은 QR입니다: {c}', photoFail: '사진에서 QR을 찾지 못했습니다. 크고 선명하게 다시 찍어 주세요.',
+  loggedOut: '로그아웃했습니다.', reloaded: '최신 재고로 갱신했습니다.', accSaved: '접속용 QR 이미지를 저장했습니다.',
+  lblHead: '부자재', accUserT: '작업자 출고등록', accUserS: '휴대폰 카메라로 찍어 접속하세요', accAdminT: '관리자 전용',
+  accAdminS: '입고 · 출고 · 현재고 관리', accImgUser: '작업자 출고',
+  e_UNKNOWN_REQ: '알 수 없는 요청입니다.', e_ADMIN_ONLY: '입고 등록은 관리자만 할 수 있습니다.', e_NO_ITEM: '품목을 선택해 주세요.',
+  e_BAD_QTY: '수량을 올바르게 입력해 주세요.', e_NO_WORKER: '담당자 이름을 입력해 주세요.', e_UNKNOWN_CODE: '등록되지 않은 품목코드입니다: {a0}',
+  e_OVER_ADMIN: '현재고({a0} {a1})보다 많이 출고할 수 없습니다.', e_OVER_USER: '출고 수량이 현재고보다 많습니다. 관리자에게 문의해 주세요.',
+  e_AUTH: '관리자 인증이 필요합니다.', e_NO_NAME: '품목명을 입력해 주세요.', e_BAD_NUM: '안전재고·기초재고는 0 이상 숫자로 입력해 주세요.',
+  e_BAD_CODE: '품목코드는 영문·숫자·-·_ 만 쓸 수 있습니다.', e_DUP_CODE: '이미 있는 품목코드입니다: {a0}',
+  e_DUP_NAME: '같은 품목명·규격이 이미 있습니다: {a0}', e_NO_LOG: '이력이 없습니다.', e_LOG_NF: '해당 이력을 찾을 수 없습니다.',
+  e_NO_SHEET: '"{a0}" 시트를 찾을 수 없습니다.', e_BAD_LANG: '지원하지 않는 언어입니다.'
+},
+en: {
+  wkTtl: 'Worker QR', wkDesc: 'Create a QR for each worker. Scanning it with a phone camera or the app QR reader fills in the worker name and screen language automatically.',
+  wkName: 'Worker name', wkNamePh: 'e.g. John Smith', wkLang: 'Screen language', wkAdd: 'Register worker + create QR', wkNone: 'No registered workers.',
+  wkDel: 'Delete', wkDelArm: 'Tap again to delete', wkAdded: 'Created the worker QR for {n}.', wkDeleted: 'Deleted worker {n}.',
+  wkSet: 'Handled by: {n}', wkQrSub: 'Worker QR · scan to fill in your name', wkHint: 'Scan your worker QR to fill this in automatically', needWkName: 'Please enter the worker name.',
+  e_DUP_WORKER: 'This worker is already registered: {a0}', e_WK_NF: 'Worker not found: {a0}', e_NO_WKNAME: 'Please enter the worker name.',
+  appTitle: 'Supplies Inventory', loading: 'Loading…', user: 'Worker', admin: 'Admin', logout: 'Log out', lang: 'Language',
+  loginTitle: 'Admin login', loginDesc: 'Enter the admin password.', login: 'Log in', toUser: 'Go to the worker (stock out) screen',
+  tabTx: 'In / Out', tabStock: 'Stock', tabLog: 'History', tabQr: 'Items · QR', in: 'Stock in', out: 'Stock out',
+  scanReady: 'Starting QR reader…', scanOn: 'QR reader on · Hold an item QR up to the camera', retry: 'Try again', scanPhoto: 'Scan from photo',
+  itemLb: 'Item (search if there is no QR)', searchPh: 'Search item name or code', qty: 'Quantity', srcLb: 'Receipt type',
+  worker: 'Handled by', workerPh: 'Name', memo: 'Note (optional)', memoPh: 'Note',
+  submitIn: 'Register stock in', submitOut: 'Register stock out', submitting: 'Saving…', recentTtl: 'Registered today on this device', toAdmin: 'Admin login',
+  stockSearchPh: 'Search items', reload: 'Refresh', logSearchPh: 'Search item or name', all: 'All', cancel: 'Cancel',
+  logNote: 'Shows up to the latest 300 entries. The full history is in the "입출고이력" sheet of the spreadsheet.',
+  addTtl: 'Register a new item', addDesc: 'A QR image is created as soon as you register. Leave the item code empty to assign one automatically.',
+  niName: 'Item name *', niNamePh: 'e.g. Packing box (XL)', niCat: 'Category', niCatPh: 'Packaging', niSpec: 'Spec', niUnit: 'Unit', niLoc: 'Location',
+  niSafety: 'Safety stock', niBase: 'Current qty (opening stock)', niCode: 'Item code (optional)', niCodePh: 'Auto if empty (e.g. BJ-017)',
+  addBtn: 'Register item + create QR', addDone: '✓ Registered', longPress: 'On a phone, you can also press and hold the image to save it.',
+  imgDown: 'Download image', nextItem: 'Register next item',
+  accTtl: 'Access QR', accDesc: 'Scan with a phone camera to open the app right away. Post it in the workplace.', accUser: 'Worker (stock out)',
+  saveImg: 'Save image', printAcc: 'Print access QR',
+  lblTtl: 'Item QR labels', lblDesc: 'Attach one to each item (shelf or box). Scanning it opens that item right away.', printLbl: 'Print labels', allCat: 'All categories',
+  change: 'Change', curStock: 'Stock', loc: 'Loc.', noResult: 'No results',
+  stOk: 'OK', stLow: 'Low', stNone: 'Out of stock', sumAll: 'All items', sumLow: 'Below safety stock', sumNone: 'Out of stock',
+  stockLine: 'Opening {b} / In {i} / Out {o} · Safety {s}',
+  noItems: 'No items.', noLogs: 'No history.', cancelArm: 'Tap again to cancel', cancelled: 'Cancelled.',
+  errConn: 'Cannot connect to the server. Check your internet connection.', errResp: 'Server response error: check that web app access is set to "Anyone".',
+  errGen: 'An error occurred.', noApi: 'The server address is not set.<br>Put the Apps Script web app URL (…/exec) in <b>config.js</b>.',
+  loadFail: 'Failed to load: {m}', badPin: 'Wrong password.', unknownCode: 'Unregistered QR / item code: {c}', selected: '{n} selected',
+  needWorker: 'Please enter your name.', needSrc: 'Please select a receipt type.',
+  doneIn: 'Stock in done: {n} {q} {u}', doneOut: 'Stock out done: {n} {q} {u}', doneStock: ' (stock {s})',
+  qrFail: 'Cannot create QR', qrMakeFail: 'Cannot create the QR. Check your internet connection.', qrSaved: 'Saved the QR image of {n}.',
+  needName: 'Please enter the item name.', added: '{n} ({c}) registered',
+  popup: 'The pop-up was blocked. Allow pop-ups and tap again.', noPrint: 'No items to print.',
+  libFail: 'Could not load the QR reader.<br>Check your internet connection or search for the item below.',
+  camDenied: 'Camera access is not allowed.<br>Tap the settings (lock) icon in the address bar → <b>Allow camera</b>, then tap [Try again].',
+  camFail: 'The camera cannot be opened on this screen.<br>Tap [Scan from photo], scan the QR with the phone camera, or search for the item below.',
+  unknownQr: 'Unregistered QR: {c}', photoFail: 'No QR found in the photo. Take a larger, sharper photo.',
+  loggedOut: 'Logged out.', reloaded: 'Stock refreshed.', accSaved: 'Saved the access QR image.',
+  lblHead: 'Supplies', accUserT: 'Worker stock out', accUserS: 'Scan with your phone camera to open', accAdminT: 'Admin only',
+  accAdminS: 'Stock in · Stock out · Stock levels', accImgUser: 'Worker stock out',
+  e_UNKNOWN_REQ: 'Unknown request.', e_ADMIN_ONLY: 'Only admins can register stock in.', e_NO_ITEM: 'Please select an item.',
+  e_BAD_QTY: 'Please enter a valid quantity.', e_NO_WORKER: 'Please enter your name.', e_UNKNOWN_CODE: 'Unregistered item code: {a0}',
+  e_OVER_ADMIN: 'Cannot issue more than the current stock ({a0} {a1}).', e_OVER_USER: 'The quantity is more than the current stock. Please contact an admin.',
+  e_AUTH: 'Admin authentication is required.', e_NO_NAME: 'Please enter the item name.', e_BAD_NUM: 'Safety stock and opening stock must be numbers of 0 or more.',
+  e_BAD_CODE: 'Item codes may contain only letters, numbers, - and _.', e_DUP_CODE: 'This item code already exists: {a0}',
+  e_DUP_NAME: 'An item with the same name and spec already exists: {a0}', e_NO_LOG: 'No history.', e_LOG_NF: 'History entry not found.',
+  e_NO_SHEET: 'Sheet "{a0}" not found.', e_BAD_LANG: 'Unsupported language.'
+},
+ru: {
+  wkTtl: 'QR работников', wkDesc: 'Создайте QR для каждого работника. При сканировании камерой телефона или QR-сканером приложения имя и язык экрана заполняются автоматически.',
+  wkName: 'Имя работника', wkNamePh: 'напр.: Иван Петров', wkLang: 'Язык экрана', wkAdd: 'Добавить работника + создать QR', wkNone: 'Работники не добавлены.',
+  wkDel: 'Удалить', wkDelArm: 'Нажмите ещё раз для удаления', wkAdded: 'QR работника создан: {n}', wkDeleted: 'Работник удалён: {n}',
+  wkSet: 'Ответственный: {n}', wkQrSub: 'QR работника · имя заполнится автоматически', wkHint: 'Отсканируйте свой QR — имя заполнится автоматически', needWkName: 'Введите имя работника.',
+  e_DUP_WORKER: 'Работник уже добавлен: {a0}', e_WK_NF: 'Работник не найден: {a0}', e_NO_WKNAME: 'Введите имя работника.',
+  appTitle: 'Учёт расходных материалов', loading: 'Загрузка…', user: 'Работник', admin: 'Админ', logout: 'Выйти', lang: 'Язык',
+  loginTitle: 'Вход администратора', loginDesc: 'Введите пароль администратора.', login: 'Войти', toUser: 'Перейти к экрану работника (выдача)',
+  tabTx: 'Приход/выдача', tabStock: 'Остатки', tabLog: 'История', tabQr: 'Позиции·QR', in: 'Приход', out: 'Выдача',
+  scanReady: 'Запуск QR-сканера…', scanOn: 'Сканер работает · Поднесите QR-код позиции', retry: 'Повторить', scanPhoto: 'Распознать по фото',
+  itemLb: 'Позиция (если нет QR — найдите поиском)', searchPh: 'Поиск по названию или коду', qty: 'Количество', srcLb: 'Тип прихода',
+  worker: 'Ответственный', workerPh: 'Имя', memo: 'Примечание (необязательно)', memoPh: 'Примечание',
+  submitIn: 'Оформить приход', submitOut: 'Оформить выдачу', submitting: 'Сохранение…', recentTtl: 'Записи с этого устройства за сегодня', toAdmin: 'Вход администратора',
+  stockSearchPh: 'Поиск позиции', reload: 'Обновить', logSearchPh: 'Поиск: позиция, ответственный', all: 'Все', cancel: 'Отмена',
+  logNote: 'Показаны последние 300 записей. Полная история — на листе «입출고이력» таблицы.',
+  addTtl: 'Новая позиция', addDesc: 'После добавления сразу создаётся QR-код позиции. Если код не указан, он присваивается автоматически.',
+  niName: 'Название *', niNamePh: 'напр.: Коробка (XL)', niCat: 'Категория', niCatPh: 'Упаковка', niSpec: 'Размер/характеристики', niUnit: 'Ед. изм.', niLoc: 'Место хранения',
+  niSafety: 'Страховой запас', niBase: 'Текущее кол-во (нач. остаток)', niCode: 'Код позиции (необязательно)', niCodePh: 'Пусто — автоматически (напр. BJ-017)',
+  addBtn: 'Добавить позицию + создать QR', addDone: '✓ Добавлено', longPress: 'На телефоне изображение можно сохранить долгим нажатием.',
+  imgDown: 'Скачать изображение', nextItem: 'Следующая позиция',
+  accTtl: 'QR для входа', accDesc: 'Отсканируйте камерой телефона — приложение сразу откроется. Разместите на рабочем месте.', accUser: 'Работник (выдача)',
+  saveImg: 'Сохранить', printAcc: 'Печать QR для входа',
+  lblTtl: 'QR-этикетки позиций', lblDesc: 'Наклейте на каждую позицию (полку или коробку) — при сканировании сразу откроется её экран.', printLbl: 'Печать этикеток', allCat: 'Все категории',
+  change: 'Изменить', curStock: 'Остаток', loc: 'место', noResult: 'Ничего не найдено',
+  stOk: 'Норма', stLow: 'Мало', stNone: 'Нет в наличии', sumAll: 'Всего позиций', sumLow: 'Ниже страхового', sumNone: 'Нет в наличии',
+  stockLine: 'Нач. {b} / Приход {i} / Выдача {o} · Страх. {s}',
+  noItems: 'Позиции не найдены.', noLogs: 'Записей нет.', cancelArm: 'Нажмите ещё раз для отмены', cancelled: 'Отменено.',
+  errConn: 'Нет связи с сервером. Проверьте подключение к интернету.', errResp: 'Ошибка ответа сервера: проверьте, что доступ к веб-приложению — «Все» (Anyone).',
+  errGen: 'Произошла ошибка.', noApi: 'Адрес сервера не задан.<br>Укажите адрес веб-приложения Apps Script (…/exec) в <b>config.js</b>.',
+  loadFail: 'Ошибка загрузки: {m}', badPin: 'Неверный пароль.', unknownCode: 'Незарегистрированный QR/код: {c}', selected: 'Выбрано: {n}',
+  needWorker: 'Введите имя ответственного.', needSrc: 'Выберите тип прихода.',
+  doneIn: 'Приход оформлен: {n} {q} {u}', doneOut: 'Выдача оформлена: {n} {q} {u}', doneStock: ' (остаток {s})',
+  qrFail: 'Не удалось создать QR', qrMakeFail: 'Не удалось создать QR. Проверьте подключение к интернету.', qrSaved: 'QR-изображение сохранено: {n}',
+  needName: 'Введите название позиции.', added: 'Добавлено: {n} ({c})',
+  popup: 'Всплывающее окно заблокировано. Разрешите всплывающие окна и нажмите ещё раз.', noPrint: 'Нет позиций для печати.',
+  libFail: 'Не удалось загрузить QR-сканер.<br>Проверьте интернет или найдите позицию ниже.',
+  camDenied: 'Доступ к камере запрещён.<br>Значок настроек (замок) в адресной строке → <b>Разрешить камеру</b>, затем нажмите [Повторить].',
+  camFail: 'На этом экране нельзя открыть камеру.<br>Нажмите [Распознать по фото], отсканируйте QR камерой телефона или найдите позицию ниже.',
+  unknownQr: 'Незарегистрированный QR: {c}', photoFail: 'QR на фото не найден. Сфотографируйте крупнее и чётче.',
+  loggedOut: 'Вы вышли.', reloaded: 'Остатки обновлены.', accSaved: 'QR для входа сохранён.',
+  lblHead: 'Материалы', accUserT: 'Выдача (работник)', accUserS: 'Отсканируйте камерой телефона', accAdminT: 'Только для администратора',
+  accAdminS: 'Приход · Выдача · Остатки', accImgUser: 'Выдача (работник)',
+  e_UNKNOWN_REQ: 'Неизвестный запрос.', e_ADMIN_ONLY: 'Приход может оформлять только администратор.', e_NO_ITEM: 'Выберите позицию.',
+  e_BAD_QTY: 'Введите правильное количество.', e_NO_WORKER: 'Введите имя ответственного.', e_UNKNOWN_CODE: 'Незарегистрированный код: {a0}',
+  e_OVER_ADMIN: 'Нельзя выдать больше текущего остатка ({a0} {a1}).', e_OVER_USER: 'Количество больше остатка. Обратитесь к администратору.',
+  e_AUTH: 'Требуется вход администратора.', e_NO_NAME: 'Введите название позиции.', e_BAD_NUM: 'Страховой запас и начальный остаток — числа от 0.',
+  e_BAD_CODE: 'Код может содержать только латинские буквы, цифры, - и _.', e_DUP_CODE: 'Такой код уже есть: {a0}',
+  e_DUP_NAME: 'Позиция с таким названием и характеристиками уже есть: {a0}', e_NO_LOG: 'Записей нет.', e_LOG_NF: 'Запись не найдена.',
+  e_NO_SHEET: 'Лист «{a0}» не найден.', e_BAD_LANG: 'Язык не поддерживается.'
+},
+ne: {
+  wkTtl: 'कामदार QR', wkDesc: 'हरेक कामदारको लागि QR बनाएर दिनुहोस्। मोबाइल क्यामेरा वा एपको QR रिडरले स्क्यान गर्दा नाम र स्क्रिनको भाषा आफैं भरिन्छ।',
+  wkName: 'कामदारको नाम', wkNamePh: 'उदा: राम बहादुर', wkLang: 'स्क्रिनको भाषा', wkAdd: 'कामदार दर्ता + QR बनाउनुहोस्', wkNone: 'दर्ता गरिएका कामदार छैनन्।',
+  wkDel: 'मेटाउनुहोस्', wkDelArm: 'मेटाउन फेरि थिच्नुहोस्', wkAdded: '{n} को कामदार QR बन्यो।', wkDeleted: '{n} कामदार मेटाइयो।',
+  wkSet: 'जिम्मेवार: {n}', wkQrSub: 'कामदार QR · स्क्यान गर्दा नाम आफैं भरिन्छ', wkHint: 'आफ्नो कामदार QR स्क्यान गर्दा आफैं भरिन्छ', needWkName: 'कामदारको नाम हाल्नुहोस्।',
+  e_DUP_WORKER: 'यो कामदार पहिल्यै दर्ता छ: {a0}', e_WK_NF: 'कामदार भेटिएन: {a0}', e_NO_WKNAME: 'कामदारको नाम हाल्नुहोस्।',
+  appTitle: 'सहायक सामग्री मौज्दात व्यवस्थापन', loading: 'लोड हुँदैछ…', user: 'कामदार', admin: 'प्रशासक', logout: 'लगआउट', lang: 'भाषा',
+  loginTitle: 'प्रशासक लगइन', loginDesc: 'प्रशासकको पासवर्ड हाल्नुहोस्।', login: 'लगइन', toUser: 'कामदार (निकासी) स्क्रिनमा जानुहोस्',
+  tabTx: 'आगमन·निकासी', tabStock: 'मौज्दात', tabLog: 'इतिहास', tabQr: 'सामान·QR', in: 'आगमन', out: 'निकासी',
+  scanReady: 'QR रिडर तयार हुँदैछ…', scanOn: 'QR रिडर चलिरहेको छ · सामानको QR नजिक ल्याउनुहोस्', retry: 'फेरि प्रयास', scanPhoto: 'फोटोबाट पहिचान',
+  itemLb: 'सामान (QR नभए खोजेर छान्नुहोस्)', searchPh: 'सामानको नाम वा कोड खोज्नुहोस्', qty: 'परिमाण', srcLb: 'आगमन प्रकार',
+  worker: 'जिम्मेवार व्यक्ति', workerPh: 'नाम', memo: 'टिप्पणी (वैकल्पिक)', memoPh: 'टिप्पणी',
+  submitIn: 'आगमन दर्ता', submitOut: 'निकासी दर्ता', submitting: 'दर्ता हुँदैछ…', recentTtl: 'यो उपकरणबाट आज दर्ता गरिएका', toAdmin: 'प्रशासक लगइन',
+  stockSearchPh: 'सामान खोज्नुहोस्', reload: 'रिफ्रेस', logSearchPh: 'सामान·जिम्मेवार खोज्नुहोस्', all: 'सबै', cancel: 'रद्द',
+  logNote: 'पछिल्ला ३०० वटासम्म देखाइन्छ। पूरा इतिहास स्प्रेडसिटको "입출고이력" सिटमा हेर्न सकिन्छ।',
+  addTtl: 'नयाँ सामान दर्ता', addDesc: 'दर्ता गर्नासाथ सामानको QR तस्बिर बन्छ। सामान कोड खाली छोडे आफैं दिइन्छ।',
+  niName: 'सामानको नाम *', niNamePh: 'उदा: प्याकिङ बक्स (ठूलो)', niCat: 'वर्ग', niCatPh: 'प्याकिङ सामग्री', niSpec: 'साइज/विवरण', niUnit: 'एकाइ', niLoc: 'भण्डारण स्थान',
+  niSafety: 'न्यूनतम मौज्दात', niBase: 'हालको परिमाण (सुरुको मौज्दात)', niCode: 'सामान कोड (वैकल्पिक)', niCodePh: 'खाली भए आफैं (उदा: BJ-017)',
+  addBtn: 'सामान दर्ता + QR बनाउनुहोस्', addDone: '✓ दर्ता पूरा', longPress: 'मोबाइलमा तस्बिरलाई लामो समय थिचेर पनि सेभ गर्न सकिन्छ।',
+  imgDown: 'तस्बिर डाउनलोड', nextItem: 'अर्को सामान दर्ता',
+  accTtl: 'पहुँचको QR', accDesc: 'मोबाइल क्यामेराले स्क्यान गर्दा एप तुरुन्तै खुल्छ। कार्यस्थलमा टाँस्नुहोस्।', accUser: 'कामदार (निकासी)',
+  saveImg: 'तस्बिर सेभ', printAcc: 'पहुँचको QR प्रिन्ट',
+  lblTtl: 'सामानको QR लेबल', lblDesc: 'हरेक सामान (र्‍याक वा बक्स) मा टाँस्नुहोस्; स्क्यान गर्नासाथ त्यो सामानको स्क्रिन खुल्छ।', printLbl: 'लेबल प्रिन्ट', allCat: 'सबै वर्ग',
+  change: 'परिवर्तन', curStock: 'मौज्दात', loc: 'स्थान', noResult: 'कुनै नतिजा भेटिएन',
+  stOk: 'सामान्य', stLow: 'कम', stNone: 'मौज्दात छैन', sumAll: 'सबै सामान', sumLow: 'न्यूनतमभन्दा कम', sumNone: 'मौज्दात छैन',
+  stockLine: 'सुरु {b} / आगमन {i} / निकासी {o} · न्यूनतम {s}',
+  noItems: 'कुनै सामान छैन।', noLogs: 'इतिहास छैन।', cancelArm: 'रद्द गर्न फेरि थिच्नुहोस्', cancelled: 'रद्द गरियो।',
+  errConn: 'सर्भरसँग जडान हुन सकेन। इन्टरनेट जडान जाँच गर्नुहोस्।', errResp: 'सर्भर प्रतिक्रिया त्रुटि: वेब एपको पहुँच "Anyone (सबै)" छ कि छैन जाँच गर्नुहोस्।',
+  errGen: 'त्रुटि भयो।', noApi: 'सर्भर ठेगाना सेट गरिएको छैन।<br><b>config.js</b> मा Apps Script वेब एप ठेगाना (…/exec) राख्नुहोस्।',
+  loadFail: 'लोड असफल: {m}', badPin: 'पासवर्ड मिलेन।', unknownCode: 'दर्ता नभएको QR/सामान कोड: {c}', selected: '{n} छानियो',
+  needWorker: 'जिम्मेवार व्यक्तिको नाम हाल्नुहोस्।', needSrc: 'आगमन प्रकार छान्नुहोस्।',
+  doneIn: 'आगमन पूरा: {n} {q} {u}', doneOut: 'निकासी पूरा: {n} {q} {u}', doneStock: ' (मौज्दात {s})',
+  qrFail: 'QR बनाउन सकिएन', qrMakeFail: 'QR बनाउन सकिएन। इन्टरनेट जडान जाँच गर्नुहोस्।', qrSaved: '{n} को QR तस्बिर सेभ भयो।',
+  needName: 'सामानको नाम हाल्नुहोस्।', added: '{n} ({c}) दर्ता भयो',
+  popup: 'पपअप रोकियो। पपअपलाई अनुमति दिएर फेरि थिच्नुहोस्।', noPrint: 'प्रिन्ट गर्ने सामान छैन।',
+  libFail: 'QR रिडर लोड हुन सकेन।<br>इन्टरनेट जाँच गर्नुहोस् वा तल सामान खोज्नुहोस्।',
+  camDenied: 'क्यामेरा प्रयोगको अनुमति छैन।<br>ठेगाना पट्टीको सेटिङ (ताल्चा) → <b>क्यामेरा अनुमति</b> दिएर [फेरि प्रयास] थिच्नुहोस्।',
+  camFail: 'यो स्क्रिनमा क्यामेरा खोल्न सकिँदैन।<br>[फोटोबाट पहिचान] थिच्नुहोस्, मोबाइलको क्यामेराले QR स्क्यान गर्नुहोस्, वा तल सामान खोज्नुहोस्।',
+  unknownQr: 'दर्ता नभएको QR: {c}', photoFail: 'फोटोमा QR भेटिएन। ठूलो र स्पष्ट गरी फेरि खिच्नुहोस्।',
+  loggedOut: 'लगआउट भयो।', reloaded: 'मौज्दात अपडेट भयो।', accSaved: 'पहुँचको QR तस्बिर सेभ भयो।',
+  lblHead: 'सहायक सामग्री', accUserT: 'कामदार निकासी दर्ता', accUserS: 'मोबाइल क्यामेराले स्क्यान गरी खोल्नुहोस्', accAdminT: 'प्रशासक मात्र',
+  accAdminS: 'आगमन · निकासी · मौज्दात व्यवस्थापन', accImgUser: 'कामदार निकासी',
+  e_UNKNOWN_REQ: 'अज्ञात अनुरोध।', e_ADMIN_ONLY: 'आगमन दर्ता प्रशासकले मात्र गर्न सक्छ।', e_NO_ITEM: 'सामान छान्नुहोस्।',
+  e_BAD_QTY: 'परिमाण सही हाल्नुहोस्।', e_NO_WORKER: 'जिम्मेवार व्यक्तिको नाम हाल्नुहोस्।', e_UNKNOWN_CODE: 'दर्ता नभएको सामान कोड: {a0}',
+  e_OVER_ADMIN: 'हालको मौज्दात ({a0} {a1}) भन्दा बढी निकासी गर्न सकिँदैन।', e_OVER_USER: 'निकासी परिमाण मौज्दातभन्दा बढी छ। प्रशासकलाई सम्पर्क गर्नुहोस्।',
+  e_AUTH: 'प्रशासक प्रमाणीकरण आवश्यक छ।', e_NO_NAME: 'सामानको नाम हाल्नुहोस्।', e_BAD_NUM: 'न्यूनतम र सुरुको मौज्दात ० वा सोभन्दा बढी संख्या हुनुपर्छ।',
+  e_BAD_CODE: 'सामान कोडमा अङ्ग्रेजी अक्षर, अङ्क, - र _ मात्र प्रयोग गर्न सकिन्छ।', e_DUP_CODE: 'यो सामान कोड पहिल्यै छ: {a0}',
+  e_DUP_NAME: 'उही नाम र साइजको सामान पहिल्यै छ: {a0}', e_NO_LOG: 'इतिहास छैन।', e_LOG_NF: 'त्यो इतिहास भेटिएन।',
+  e_NO_SHEET: '"{a0}" सिट भेटिएन।', e_BAD_LANG: 'यो भाषा समर्थित छैन।'
+},
+my: {
+  wkTtl: 'အလုပ်သမား QR', wkDesc: 'အလုပ်သမားတစ်ဦးစီအတွက် QR ပြုလုပ်ပေးပါ။ ဖုန်းကင်မရာ သို့မဟုတ် app ၏ QR ဖတ်စက်ဖြင့် ဖတ်လိုက်လျှင် အမည်နှင့် ဘာသာစကား အလိုအလျောက် ဖြည့်ပေးမည်။',
+  wkName: 'အလုပ်သမား အမည်', wkNamePh: 'ဥပမာ - မောင်မောင်', wkLang: 'ဘာသာစကား', wkAdd: 'အလုပ်သမား မှတ်ပုံတင် + QR ပြုလုပ်ရန်', wkNone: 'မှတ်ပုံတင်ထားသော အလုပ်သမား မရှိပါ။',
+  wkDel: 'ဖျက်ရန်', wkDelArm: 'ဖျက်ရန် ထပ်နှိပ်ပါ', wkAdded: '{n} ၏ အလုပ်သမား QR ပြုလုပ်ပြီးပါပြီ။', wkDeleted: '{n} ကို ဖျက်ပြီးပါပြီ။',
+  wkSet: 'တာဝန်ခံ: {n}', wkQrSub: 'အလုပ်သမား QR · ဖတ်လိုက်လျှင် အမည် အလိုအလျောက် ဖြည့်မည်', wkHint: 'မိမိ အလုပ်သမား QR ကို ဖတ်လျှင် အလိုအလျောက် ဖြည့်မည်', needWkName: 'အလုပ်သမား အမည်ကို ထည့်ပါ။',
+  e_DUP_WORKER: 'ဤအလုပ်သမား မှတ်ပုံတင်ပြီးသား ဖြစ်သည်: {a0}', e_WK_NF: 'အလုပ်သမားကို မတွေ့ပါ: {a0}', e_NO_WKNAME: 'အလုပ်သမား အမည်ကို ထည့်ပါ။',
+  appTitle: 'အထောက်အကူပစ္စည်း စာရင်းစီမံခန့်ခွဲမှု', loading: 'ဖွင့်နေသည်…', user: 'အလုပ်သမား', admin: 'စီမံခန့်ခွဲသူ', logout: 'ထွက်ရန်', lang: 'ဘာသာစကား',
+  loginTitle: 'စီမံခန့်ခွဲသူ ဝင်ရန်', loginDesc: 'စီမံခန့်ခွဲသူ စကားဝှက်ကို ထည့်ပါ။', login: 'ဝင်ရန်', toUser: 'အလုပ်သမား (အထွက်) စာမျက်နှာသို့',
+  tabTx: 'အဝင်·အထွက်', tabStock: 'လက်ကျန်', tabLog: 'မှတ်တမ်း', tabQr: 'ပစ္စည်း·QR', in: 'အဝင်', out: 'အထွက်',
+  scanReady: 'QR ဖတ်စက် ပြင်ဆင်နေသည်…', scanOn: 'QR ဖတ်စက် အလုပ်လုပ်နေသည် · ပစ္စည်း QR ကို ကင်မရာနားသို့ ကပ်ပါ', retry: 'ထပ်ကြိုးစားရန်', scanPhoto: 'ဓာတ်ပုံဖြင့် ဖတ်ရန်',
+  itemLb: 'ပစ္စည်း (QR မရှိလျှင် ရှာပြီး ရွေးပါ)', searchPh: 'ပစ္စည်းအမည် သို့မဟုတ် ကုဒ် ရှာရန်', qty: 'အရေအတွက်', srcLb: 'အဝင် အမျိုးအစား',
+  worker: 'တာဝန်ခံ', workerPh: 'အမည်', memo: 'မှတ်ချက် (ရွေးချယ်နိုင်)', memoPh: 'မှတ်ချက်',
+  submitIn: 'အဝင် မှတ်တမ်းတင်ရန်', submitOut: 'အထွက် မှတ်တမ်းတင်ရန်', submitting: 'မှတ်တမ်းတင်နေသည်…', recentTtl: 'ဤဖုန်းမှ ယနေ့ မှတ်တမ်းတင်ထားသည်များ', toAdmin: 'စီမံခန့်ခွဲသူ ဝင်ရန်',
+  stockSearchPh: 'ပစ္စည်း ရှာရန်', reload: 'အသစ်ပြန်ယူရန်', logSearchPh: 'ပစ္စည်း·တာဝန်ခံ ရှာရန်', all: 'အားလုံး', cancel: 'ပယ်ဖျက်',
+  logNote: 'နောက်ဆုံး ၃၀၀ ခုအထိ ပြသည်။ မှတ်တမ်းအပြည့်အစုံကို spreadsheet ၏ "입출고이력" sheet တွင် ကြည့်နိုင်သည်။',
+  addTtl: 'ပစ္စည်းအသစ် မှတ်ပုံတင်ရန်', addDesc: 'မှတ်ပုံတင်လိုက်သည်နှင့် ပစ္စည်း QR ပုံ ချက်ချင်း ထွက်လာမည်။ ပစ္စည်းကုဒ်ကို ဗလာထားလျှင် အလိုအလျောက် သတ်မှတ်ပေးမည်။',
+  niName: 'ပစ္စည်းအမည် *', niNamePh: 'ဥပမာ - ထုပ်ပိုးသေတ္တာ (အကြီး)', niCat: 'အမျိုးအစား', niCatPh: 'ထုပ်ပိုးပစ္စည်း', niSpec: 'အရွယ်အစား', niUnit: 'ယူနစ်', niLoc: 'သိုလှောင်ရာနေရာ',
+  niSafety: 'အနည်းဆုံးလက်ကျန်', niBase: 'လက်ရှိအရေအတွက် (အစလက်ကျန်)', niCode: 'ပစ္စည်းကုဒ် (ရွေးချယ်နိုင်)', niCodePh: 'ဗလာဆိုလျှင် အလိုအလျောက် (ဥပမာ BJ-017)',
+  addBtn: 'ပစ္စည်း မှတ်ပုံတင် + QR ပြုလုပ်ရန်', addDone: '✓ မှတ်ပုံတင်ပြီး', longPress: 'ဖုန်းတွင် ပုံကို ကြာကြာဖိ၍လည်း သိမ်းနိုင်သည်။',
+  imgDown: 'ပုံ ဒေါင်းလုဒ်', nextItem: 'နောက်ပစ္စည်း မှတ်ပုံတင်ရန်',
+  accTtl: 'ဝင်ရောက်ရန် QR', accDesc: 'ဖုန်းကင်မရာဖြင့် ဖတ်လိုက်လျှင် app ချက်ချင်း ပွင့်မည်။ အလုပ်ခွင်တွင် ကပ်ထားပါ။', accUser: 'အလုပ်သမား (အထွက်)',
+  saveImg: 'ပုံ သိမ်းရန်', printAcc: 'ဝင်ရောက်ရန် QR ပုံနှိပ်ရန်',
+  lblTtl: 'ပစ္စည်း QR တံဆိပ်', lblDesc: 'ပစ္စည်းတစ်ခုစီ (စင် သို့မဟုတ် သေတ္တာ) တွင် ကပ်ထားပါ။ ဖတ်လိုက်သည်နှင့် ထိုပစ္စည်း စာမျက်နှာ ပွင့်မည်။', printLbl: 'တံဆိပ် ပုံနှိပ်ရန်', allCat: 'အမျိုးအစား အားလုံး',
+  change: 'ပြောင်းရန်', curStock: 'လက်ကျန်', loc: 'နေရာ', noResult: 'ရှာဖွေမှုရလဒ် မရှိပါ',
+  stOk: 'ပုံမှန်', stLow: 'နည်းနေ', stNone: 'လက်ကျန်မရှိ', sumAll: 'ပစ္စည်း အားလုံး', sumLow: 'အနည်းဆုံးအောက်', sumNone: 'လက်ကျန်မရှိ',
+  stockLine: 'အစ {b} / အဝင် {i} / အထွက် {o} · အနည်းဆုံး {s}',
+  noItems: 'ပစ္စည်း မရှိပါ။', noLogs: 'မှတ်တမ်း မရှိပါ။', cancelArm: 'ပယ်ဖျက်ရန် ထပ်နှိပ်ပါ', cancelled: 'ပယ်ဖျက်ပြီးပါပြီ။',
+  errConn: 'ဆာဗာနှင့် ချိတ်ဆက်၍ မရပါ။ အင်တာနက်ကို စစ်ဆေးပါ။', errResp: 'ဆာဗာ တုံ့ပြန်မှု အမှား - web app ဝင်ခွင့်သည် "Anyone" ဖြစ်မဖြစ် စစ်ဆေးပါ။',
+  errGen: 'အမှားတစ်ခု ဖြစ်ပွားခဲ့သည်။', noApi: 'ဆာဗာလိပ်စာ မသတ်မှတ်ရသေးပါ။<br><b>config.js</b> တွင် Apps Script web app လိပ်စာ (…/exec) ထည့်ပါ။',
+  loadFail: 'ဖွင့်၍ မရပါ: {m}', badPin: 'စကားဝှက် မှားနေသည်။', unknownCode: 'မှတ်ပုံမတင်ရသေးသော QR/ပစ္စည်းကုဒ်: {c}', selected: '{n} ကို ရွေးပြီး',
+  needWorker: 'တာဝန်ခံ အမည်ကို ထည့်ပါ။', needSrc: 'အဝင် အမျိုးအစားကို ရွေးပါ။',
+  doneIn: 'အဝင် ပြီးပါပြီ: {n} {q} {u}', doneOut: 'အထွက် ပြီးပါပြီ: {n} {q} {u}', doneStock: ' (လက်ကျန် {s})',
+  qrFail: 'QR ပြုလုပ်၍ မရပါ', qrMakeFail: 'QR ပြုလုပ်၍ မရပါ။ အင်တာနက်ကို စစ်ဆေးပါ။', qrSaved: '{n} ၏ QR ပုံကို သိမ်းပြီးပါပြီ။',
+  needName: 'ပစ္စည်းအမည်ကို ထည့်ပါ။', added: '{n} ({c}) မှတ်ပုံတင်ပြီး',
+  popup: 'Pop-up ပိတ်ဆို့ခံရသည်။ Pop-up ကို ခွင့်ပြုပြီး ထပ်နှိပ်ပါ။', noPrint: 'ပုံနှိပ်ရန် ပစ္စည်း မရှိပါ။',
+  libFail: 'QR ဖတ်စက်ကို ဖွင့်၍ မရပါ။<br>အင်တာနက်ကို စစ်ဆေးပါ သို့မဟုတ် အောက်တွင် ပစ္စည်းကို ရှာပါ။',
+  camDenied: 'ကင်မရာ အသုံးပြုခွင့် မရှိပါ။<br>လိပ်စာဘားရှိ ဆက်တင် (သော့) → <b>ကင်မရာ ခွင့်ပြု</b> ပြီးနောက် [ထပ်ကြိုးစားရန်] ကို နှိပ်ပါ။',
+  camFail: 'ဤစာမျက်နှာတွင် ကင်မရာ ဖွင့်၍ မရပါ။<br>[ဓာတ်ပုံဖြင့် ဖတ်ရန်] ကို နှိပ်ပါ၊ ဖုန်းကင်မရာဖြင့် QR ကို ဖတ်ပါ၊ သို့မဟုတ် အောက်တွင် ပစ္စည်းကို ရှာပါ။',
+  unknownQr: 'မှတ်ပုံမတင်ရသေးသော QR: {c}', photoFail: 'ဓာတ်ပုံတွင် QR မတွေ့ပါ။ ပိုကြီးပြီး ကြည်လင်အောင် ပြန်ရိုက်ပါ။',
+  loggedOut: 'ထွက်ပြီးပါပြီ။', reloaded: 'လက်ကျန်ကို အသစ်ပြန်ယူပြီးပါပြီ။', accSaved: 'ဝင်ရောက်ရန် QR ပုံကို သိမ်းပြီးပါပြီ။',
+  lblHead: 'ပစ္စည်း', accUserT: 'အလုပ်သမား အထွက်မှတ်တမ်း', accUserS: 'ဖုန်းကင်မရာဖြင့် ဖတ်၍ ဝင်ပါ', accAdminT: 'စီမံခန့်ခွဲသူ သီးသန့်',
+  accAdminS: 'အဝင် · အထွက် · လက်ကျန် စီမံခန့်ခွဲမှု', accImgUser: 'အလုပ်သမား အထွက်',
+  e_UNKNOWN_REQ: 'မသိသော တောင်းဆိုမှု။', e_ADMIN_ONLY: 'အဝင်မှတ်တမ်းကို စီမံခန့်ခွဲသူသာ တင်နိုင်သည်။', e_NO_ITEM: 'ပစ္စည်းကို ရွေးပါ။',
+  e_BAD_QTY: 'အရေအတွက်ကို မှန်ကန်စွာ ထည့်ပါ။', e_NO_WORKER: 'တာဝန်ခံ အမည်ကို ထည့်ပါ။', e_UNKNOWN_CODE: 'မှတ်ပုံမတင်ရသေးသော ပစ္စည်းကုဒ်: {a0}',
+  e_OVER_ADMIN: 'လက်ရှိလက်ကျန် ({a0} {a1}) ထက် ပိုထုတ်၍ မရပါ။', e_OVER_USER: 'ထုတ်ယူမည့် အရေအတွက်သည် လက်ကျန်ထက် များနေသည်။ စီမံခန့်ခွဲသူကို ဆက်သွယ်ပါ။',
+  e_AUTH: 'စီမံခန့်ခွဲသူ အတည်ပြုချက် လိုအပ်သည်။', e_NO_NAME: 'ပစ္စည်းအမည်ကို ထည့်ပါ။', e_BAD_NUM: 'အနည်းဆုံးလက်ကျန်နှင့် အစလက်ကျန်ကို 0 နှင့်အထက် ဂဏန်းဖြင့် ထည့်ပါ။',
+  e_BAD_CODE: 'ပစ္စည်းကုဒ်တွင် အင်္ဂလိပ်စာလုံး၊ ဂဏန်း၊ - နှင့် _ သာ သုံးနိုင်သည်။', e_DUP_CODE: 'ဤပစ္စည်းကုဒ် ရှိပြီးသားဖြစ်သည်: {a0}',
+  e_DUP_NAME: 'အမည်နှင့် အရွယ်အစား တူသော ပစ္စည်း ရှိပြီးသားဖြစ်သည်: {a0}', e_NO_LOG: 'မှတ်တမ်း မရှိပါ။', e_LOG_NF: 'ထိုမှတ်တမ်းကို မတွေ့ပါ။',
+  e_NO_SHEET: '"{a0}" sheet ကို မတွေ့ပါ။', e_BAD_LANG: 'ပံ့ပိုးမထားသော ဘာသာစကား ဖြစ်သည်။'
+},
+uz: {
+  wkTtl: 'Ishchi QR kodi', wkDesc: 'Har bir ishchi uchun QR yarating. Telefon kamerasi yoki ilovadagi QR oʻquvchi bilan skanerlansa, ism va ekran tili avtomatik kiritiladi.',
+  wkName: 'Ishchi ismi', wkNamePh: 'masalan: Aziz Karimov', wkLang: 'Ekran tili', wkAdd: 'Ishchini qoʻshish + QR yaratish', wkNone: 'Roʻyxatga olingan ishchilar yoʻq.',
+  wkDel: 'Oʻchirish', wkDelArm: 'Oʻchirish uchun yana bosing', wkAdded: '{n} uchun ishchi QR yaratildi.', wkDeleted: '{n} oʻchirildi.',
+  wkSet: 'Masʼul: {n}', wkQrSub: 'Ishchi QR · skanerlasangiz ism avtomatik kiritiladi', wkHint: 'Ishchi QR kodingizni skanerlang — avtomatik kiritiladi', needWkName: 'Ishchi ismini kiriting.',
+  e_DUP_WORKER: 'Bu ishchi allaqachon roʻyxatda: {a0}', e_WK_NF: 'Ishchi topilmadi: {a0}', e_NO_WKNAME: 'Ishchi ismini kiriting.',
+  appTitle: 'Yordamchi materiallar ombori', loading: 'Yuklanmoqda…', user: 'Ishchi', admin: 'Admin', logout: 'Chiqish', lang: 'Til',
+  loginTitle: 'Administrator kirishi', loginDesc: 'Administrator parolini kiriting.', login: 'Kirish', toUser: 'Ishchi (chiqim) ekraniga oʻtish',
+  tabTx: 'Kirim·Chiqim', tabStock: 'Qoldiq', tabLog: 'Tarix', tabQr: 'Material·QR', in: 'Kirim', out: 'Chiqim',
+  scanReady: 'QR oʻquvchi tayyorlanmoqda…', scanOn: 'QR oʻquvchi ishlamoqda · Material QR kodini yaqinlashtiring', retry: 'Qayta urinish', scanPhoto: 'Rasmdan aniqlash',
+  itemLb: 'Material (QR boʻlmasa, qidirib tanlang)', searchPh: 'Material nomi yoki kodini qidiring', qty: 'Miqdor', srcLb: 'Kirim turi',
+  worker: 'Masʼul shaxs', workerPh: 'Ism', memo: 'Izoh (ixtiyoriy)', memoPh: 'Izoh',
+  submitIn: 'Kirimni kiritish', submitOut: 'Chiqimni kiritish', submitting: 'Saqlanmoqda…', recentTtl: 'Bugun shu qurilmada kiritilganlar', toAdmin: 'Administrator kirishi',
+  stockSearchPh: 'Material qidirish', reload: 'Yangilash', logSearchPh: 'Material yoki masʼul shaxsni qidirish', all: 'Hammasi', cancel: 'Bekor qilish',
+  logNote: 'Oxirgi 300 ta yozuvgacha koʻrsatiladi. Toʻliq tarixni jadvalning "입출고이력" varagʻida koʻrish mumkin.',
+  addTtl: 'Yangi material qoʻshish', addDesc: 'Roʻyxatga olingach, material QR rasmi darhol yaratiladi. Material kodi boʻsh qolsa, avtomatik beriladi.',
+  niName: 'Material nomi *', niNamePh: 'masalan: Qadoqlash qutisi (katta)', niCat: 'Turkum', niCatPh: 'Qadoqlash', niSpec: 'Oʻlcham', niUnit: 'Birlik', niLoc: 'Saqlash joyi',
+  niSafety: 'Minimal zaxira', niBase: 'Hozirgi miqdor (boshlangʻich qoldiq)', niCode: 'Material kodi (ixtiyoriy)', niCodePh: 'Boʻsh boʻlsa avtomatik (masalan BJ-017)',
+  addBtn: 'Material qoʻshish + QR yaratish', addDone: '✓ Qoʻshildi', longPress: 'Telefonda rasmni bosib turib ham saqlash mumkin.',
+  imgDown: 'Rasmni yuklab olish', nextItem: 'Keyingi materialni qoʻshish',
+  accTtl: 'Kirish uchun QR', accDesc: 'Telefon kamerasi bilan skanerlang — ilova darhol ochiladi. Ish joyiga yopishtiring.', accUser: 'Ishchi (chiqim)',
+  saveImg: 'Rasmni saqlash', printAcc: 'Kirish QR kodini chop etish',
+  lblTtl: 'Material QR yorliqlari', lblDesc: 'Har bir materialga (javon yoki quti) yopishtiring — skanerlanganda shu material ekrani darhol ochiladi.', printLbl: 'Yorliqlarni chop etish', allCat: 'Barcha turkumlar',
+  change: 'Oʻzgartirish', curStock: 'Qoldiq', loc: 'joy', noResult: 'Hech narsa topilmadi',
+  stOk: 'Meʼyorda', stLow: 'Kam', stNone: 'Qoldiq yoʻq', sumAll: 'Barcha materiallar', sumLow: 'Minimal zaxiradan kam', sumNone: 'Qoldiq yoʻq',
+  stockLine: 'Boshl. {b} / Kirim {i} / Chiqim {o} · Min. {s}',
+  noItems: 'Material topilmadi.', noLogs: 'Tarix yoʻq.', cancelArm: 'Bekor qilish uchun yana bosing', cancelled: 'Bekor qilindi.',
+  errConn: 'Serverga ulanib boʻlmadi. Internet aloqasini tekshiring.', errResp: 'Server javobida xato: veb-ilovaga kirish "Anyone (hamma)" ekanini tekshiring.',
+  errGen: 'Xatolik yuz berdi.', noApi: 'Server manzili sozlanmagan.<br><b>config.js</b> fayliga Apps Script veb-ilova manzilini (…/exec) kiriting.',
+  loadFail: 'Yuklab boʻlmadi: {m}', badPin: 'Parol notoʻgʻri.', unknownCode: 'Roʻyxatga olinmagan QR/material kodi: {c}', selected: '{n} tanlandi',
+  needWorker: 'Masʼul shaxs ismini kiriting.', needSrc: 'Kirim turini tanlang.',
+  doneIn: 'Kirim bajarildi: {n} {q} {u}', doneOut: 'Chiqim bajarildi: {n} {q} {u}', doneStock: ' (qoldiq {s})',
+  qrFail: 'QR yaratib boʻlmadi', qrMakeFail: 'QR yaratib boʻlmadi. Internet aloqasini tekshiring.', qrSaved: '{n} QR rasmi saqlandi.',
+  needName: 'Material nomini kiriting.', added: '{n} ({c}) qoʻshildi',
+  popup: 'Qalqib chiquvchi oyna bloklandi. Ruxsat berib, qayta bosing.', noPrint: 'Chop etish uchun material yoʻq.',
+  libFail: 'QR oʻquvchini yuklab boʻlmadi.<br>Internetni tekshiring yoki quyida materialni qidiring.',
+  camDenied: 'Kameradan foydalanishga ruxsat berilmagan.<br>Manzil satridagi sozlamalar (qulf) → <b>Kameraga ruxsat</b> bering va [Qayta urinish] ni bosing.',
+  camFail: 'Bu ekranda kamerani ochib boʻlmaydi.<br>[Rasmdan aniqlash] ni bosing, QR kodni telefon kamerasi bilan skanerlang yoki quyida materialni qidiring.',
+  unknownQr: 'Roʻyxatga olinmagan QR: {c}', photoFail: 'Rasmda QR topilmadi. Kattaroq va aniqroq qilib qayta suratga oling.',
+  loggedOut: 'Tizimdan chiqildi.', reloaded: 'Qoldiq yangilandi.', accSaved: 'Kirish QR rasmi saqlandi.',
+  lblHead: 'Materiallar', accUserT: 'Ishchi chiqimini kiritish', accUserS: 'Telefon kamerasi bilan skanerlab kiring', accAdminT: 'Faqat administrator uchun',
+  accAdminS: 'Kirim · Chiqim · Qoldiqni boshqarish', accImgUser: 'Ishchi chiqimi',
+  e_UNKNOWN_REQ: 'Nomaʼlum soʻrov.', e_ADMIN_ONLY: 'Kirimni faqat administrator kirita oladi.', e_NO_ITEM: 'Materialni tanlang.',
+  e_BAD_QTY: 'Miqdorni toʻgʻri kiriting.', e_NO_WORKER: 'Masʼul shaxs ismini kiriting.', e_UNKNOWN_CODE: 'Roʻyxatga olinmagan material kodi: {a0}',
+  e_OVER_ADMIN: 'Joriy qoldiqdan ({a0} {a1}) koʻp chiqim qilib boʻlmaydi.', e_OVER_USER: 'Chiqim miqdori qoldiqdan koʻp. Administratorga murojaat qiling.',
+  e_AUTH: 'Administrator tasdigʻi kerak.', e_NO_NAME: 'Material nomini kiriting.', e_BAD_NUM: 'Minimal zaxira va boshlangʻich qoldiq 0 yoki undan katta son boʻlishi kerak.',
+  e_BAD_CODE: 'Material kodida faqat lotin harflari, raqamlar, - va _ boʻlishi mumkin.', e_DUP_CODE: 'Bu material kodi allaqachon bor: {a0}',
+  e_DUP_NAME: 'Shu nom va oʻlchamdagi material allaqachon bor: {a0}', e_NO_LOG: 'Tarix yoʻq.', e_LOG_NF: 'Yozuv topilmadi.',
+  e_NO_SHEET: '"{a0}" varagʻi topilmadi.', e_BAD_LANG: 'Bu til qoʻllab-quvvatlanmaydi.'
+}
+};
 /* Simpac KDA 가로형 시그니처 (CI 가이드 2.8, 비율·형태 변경 금지) */
 const LOGO_VB = '466.2 328.8 216.2 32.3';
 const LOGO_D = 'M481.4 339.9L481.4 336.5L482 336L489.9 336L489.9 339.4L489.3 339.9 ZM481.4 339.9  M483.3 332.9L483.3 329.2L482.5 328.8L477.3 333.5L477.3 337.1L478.2 337.5 ZM483.3 332.9  M476 333.4L476 329.3L475 329.1L472.1 334.3L472 338.3L473 338.6 ZM476 333.4  M466.2 337.3L467.1 336.9L478.1 344.9L478.1 348.7L477.3 349.1L466.2 341.1 ZM466.2 337.3  M472.4 356.5L472.4 360.3L473.2 360.7L478.4 356.1L478.4 352.5L477.5 352.1 ZM472.4 356.5  M474.1 349.4L474.1 352.9L473.5 353.4L466.2 353.4L466.2 350L466.8 349.4 ZM474.1 349.4  M480.3 356.3L480.3 360.8L481.3 361.1L484.1 355.7L484.1 351.4L483.1 351.2 ZM480.3 356.3  M489.9 352.6L489.1 353L478 345L478 341.3L478.8 340.9L489.9 348.9 ZM489.9 352.6  M509.9 342.9L503.3 342.2C500.6 341.9 500.1 341.3 500.1 340.4C500.1 338.9 502.1 338.2 505.9 338.2C508.7 338.2 512.1 338.7 512.1 341.1L512.1 341.4L516.9 341.4L516.9 341.1C516.9 337.1 512.9 334.9 505.9 334.9C499.1 334.9 495.4 336.9 495.4 340.6C495.4 343.9 497.4 345.3 502.3 345.9L508.9 346.6C511.9 347 512.5 347.6 512.5 348.6C512.5 350.2 510.5 350.9 506.5 350.9C501.9 350.9 499.7 350 499.7 347.9L499.7 347.6L495 347.6L495 347.9C495 352.3 498.9 354.3 506.1 354.3C513.2 354.3 517.1 352.1 517.1 348.2C517.1 345 515.1 343.6 509.9 342.9  M519 353.9L523.2 353.9L523.2 340.6L519 340.6 ZM519 353.9  M548.1 340.2C545.3 340.2 542.8 341.3 541.1 343.1C540.3 341.3 538.5 340.2 535.9 340.2C533.4 340.3 531.1 341.4 530 342.8L530 340.6L525.6 340.6L525.6 353.9L530 353.9L530 348.1C530 345.2 531.5 343.4 534.5 343.4C536.4 343.4 537.7 344.8 537.7 347.2L537.7 353.9L542.1 353.9L542.1 348.1C542.1 345.2 543.8 343.4 546.8 343.4C548.9 343.4 549.9 344.8 549.9 347.2L549.9 353.9L554.3 353.9L554.3 346.6C554.3 342.5 552.4 340.2 548.1 340.2  M571.1 347.2C571.1 349.7 569.3 351.1 565.9 351.1C562.3 351.1 560.7 349.2 560.7 347.2C560.7 345.3 562.4 343.4 565.9 343.4C569.3 343.4 571.1 344.6 571.1 347.2 M567.7 340.2C564.3 340.2 561.6 341.4 560.6 342.4L560.6 340.6L556.3 340.6L556.3 359.1C556.5 359.2 556.5 359.3 556.7 359.4L560.6 357.9L560.6 352.1C561.8 353.3 564.3 354.3 567.7 354.3C573 354.3 575.6 351.5 575.6 347.2C575.6 343.1 573.1 340.2 567.7 340.2  M589.2 347.7L589.2 348.6C589.2 350.9 586.6 351.6 584.1 351.6C582.1 351.6 581.2 351.2 581.1 350.2C581.1 349.2 581.6 348.8 585.1 348.4C587.5 348.1 588.4 348 589.2 347.7 M593.5 349.8L593.5 345C593.5 341.6 591.3 340.2 585.7 340.2C580 340.2 577.5 341.6 577.1 345L577.1 345.2L581.5 345.2L581.5 345C581.8 343.8 582.6 343 585.6 343C588.8 343 589.1 343.7 589.1 344.5C589.1 345.4 588.9 345.5 585.7 345.8L584.7 345.9C579.7 346.3 576.7 347.2 576.7 350.4C576.7 352.9 579.1 354.3 583.3 354.3C586.4 354.3 588.3 353.6 589.4 352.3C589.6 353.6 590.5 354 591.7 354C593 354 594.9 353.9 594.9 353.9L594.9 350.8L594.6 350.8C593.7 350.8 593.5 350.7 593.5 349.8  M610 347.9C610 349.6 607.9 350.8 605.2 350.8C602 350.8 600.1 349.4 600.1 347C600.1 344.7 601.9 343.3 605.1 343.3C608 343.3 609.9 344.3 609.9 346L614.4 346C614.4 342.4 611.1 340.2 605.3 340.2C599.3 340.2 595.6 343 595.6 347.1C595.6 351.2 599.3 353.9 605.3 353.9C610.7 353.9 614.4 351.6 614.4 347.9 ZM610 347.9  M519 335.6L519 339.3L519.5 339.6L523.2 338.1L523.2 335.6 ZM519 335.6  M636.6 334.6L624.5 344.9L624.5 334.6L621.6 334.6L621.6 353.5L624.5 353.5L624.5 347.9L628.6 344.4L636.6 353.5L640.2 353.5L630.7 342.7L640.2 334.6 ZM636.6 334.6  M644.5 336.8L650.5 336.8C655.6 336.8 658.5 339.3 658.5 343.8L658.5 344.3C658.5 348.8 655.6 351.3 650.5 351.3L644.5 351.3 ZM650.7 334.6L641.6 334.6L641.6 353.5L650.7 353.5C657.2 353.5 661.3 349.9 661.3 344.1C661.3 338.2 657.2 334.6 650.7 334.6  M675.8 345.9L667.5 345.9L671.6 337.4 ZM673.1 334.7L673 334.6L670.3 334.6L661.1 353.2L660.9 353.5L663.8 353.5L666.4 348.1L676.9 348.1L679.5 353.5L682.4 353.5 ZM673.1 334.7 ';
@@ -305,8 +637,122 @@ const store = {
   get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
   set(k,v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch(e){} }
 };
-const S = { items: [], places: [], sources: [], appUrl: BOOT.appUrl || '', admin: false, pin: null,
+const S = { items: [], sources: [], workers: [], appUrl: BOOT.appUrl || '', admin: false, pin: null, ready: false,
             type: '출고', sel: null, place: '', stock: [], logs: [], tab: 'tx', stockF: '', logF: '' };
+
+/* ---------- 언어 ---------- */
+const LANGS = Object.keys(LANG_NAMES);
+let LANG = (() => {
+  if (LANGS.includes(BOOT.lang)) { store.set('bj_lang', BOOT.lang); return BOOT.lang; }
+  const s = store.get('bj_lang'); if (LANGS.includes(s)) return s;
+  const n = String(navigator.language || '').slice(0, 2).toLowerCase();
+  return LANGS.includes(n) ? n : 'ko';
+})();
+function tl(lang, k, v) {
+  let s = (I18N[lang] || {})[k]; if (s == null) s = I18N.ko[k]; if (s == null) return k;
+  return v ? s.replace(/\{(\w+)\}/g, (m, x) => v[x] != null ? v[x] : '') : s;
+}
+function t(k, v) { return tl(LANG, k, v); }
+const typeTx = (ty) => t(ty === '입고' ? 'in' : 'out');
+const ST_KEY = { '정상': 'stOk', '부족': 'stLow', '재고없음': 'stNone' };
+
+/* 서버 오류 '#코드|값' → 화면 언어 */
+function errMsg(e) {
+  const m = String((e && e.message) || e || '');
+  const r = /#([A-Z_]+)((?:\|[^|]*)*)/.exec(m);
+  if (!r || !I18N.ko['e_' + r[1]]) return m;
+  const a = r[2].split('|').slice(1);
+  return t('e_' + r[1], { a0: tr(a[0] || ''), a1: a[1] || '' });
+}
+
+function appTitle() { const x = BOOT.title; return !x || x === '부자재 재고관리' ? t('appTitle') : tr(x); }
+
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
+  document.querySelectorAll('[data-ph]').forEach(el => { el.placeholder = t(el.dataset.ph); });
+  $('langSel').value = LANG;
+  $('ttl').textContent = appTitle(); document.title = appTitle();
+}
+
+function setLang(l) {
+  if (!LANGS.includes(l) || l === LANG) return;
+  LANG = l; store.set('bj_lang', l);
+  trPend.clear();
+  applyStatic();
+  if (S.ready) refreshAll();
+}
+
+/* 화면에 보이는 목록·문구 다시 그리기 */
+function refreshAll() {
+  applyStatic();
+  $('modeBadge').textContent = t(S.admin ? 'admin' : 'user');
+  renderChips(); renderItemCard(); updateSubmit();
+  if (!$('plist').hidden) renderPicker();
+  renderRecent();
+  if (S.admin) { renderStock(); renderLogs(); if (!$('vQr').hidden) renderQr(); }
+  scanUi(cam.ui, cam.uiKey);
+}
+
+/* ---------- 데이터 번역 (한국어로 쓴 것 ↔ 화면 언어, 결과는 이 기기에 저장) ---------- */
+const HANGUL = /[가-힣ㄱ-ㆎ]/;
+function trNeeded(s) {
+  if (!s || s.length > 500 || !/\p{L}/u.test(s)) return false;
+  if (/^[A-Z0-9][A-Z0-9 .,:;\-_\/x×*()#+]*$/.test(s)) return false;   // 코드·규격·단위 (EA, BOX, 700x500)
+  if (LANG === 'ko') return !HANGUL.test(s);
+  if (LANG === 'en' && /^[\x00-\x7F]*$/.test(s)) return false;
+  return true;
+}
+const trMemAll = {};
+function trMem(lang) {
+  lang = lang || LANG;
+  if (!trMemAll[lang]) { try { trMemAll[lang] = JSON.parse(store.get('bj_tr_' + lang) || '{}'); } catch (e) { trMemAll[lang] = {}; } }
+  return trMemAll[lang];
+}
+function trSave(lang) {
+  const m = trMem(lang); const keys = Object.keys(m);
+  if (keys.length > 3000) keys.slice(0, keys.length - 2500).forEach(k => delete m[k]);
+  store.set('bj_tr_' + lang, JSON.stringify(m));
+}
+const trPend = new Set(), trFail = new Set();
+let trT = null, trBusy = false;
+function tr(s) {
+  s = String(s == null ? '' : s).trim();
+  if (!trNeeded(s)) return s;
+  const m = trMem(); if (m[s] != null) return m[s];
+  if (!trFail.has(LANG + '|' + s)) { trPend.add(s); clearTimeout(trT); trT = setTimeout(trFlush, 40); }
+  return s;
+}
+async function trFlush() {
+  if (trBusy) { clearTimeout(trT); trT = setTimeout(trFlush, 200); return; }
+  const lang = LANG, list = [...trPend].slice(0, 60);
+  if (!list.length) return;
+  list.forEach(s => trPend.delete(s));
+  trBusy = true;
+  let got = false;
+  try {
+    const out = await api('apiTranslate', list, lang);
+    const m = trMem(lang);
+    list.forEach((s, i) => { if (out && out[i] != null && out[i] !== '') { m[s] = out[i]; got = true; } else trFail.add(lang + '|' + s); });
+    trSave(lang);
+  } catch (e) { list.forEach(s => trFail.add(lang + '|' + s)); }
+  trBusy = false;
+  if (got && lang === LANG && S.ready) refreshAll();
+  if (trPend.size) { clearTimeout(trT); trT = setTimeout(trFlush, 40); }
+}
+/* 이미지·인쇄처럼 바로 번역문이 필요할 때 */
+async function trEnsure(texts) {
+  const lang = LANG, m = trMem(lang);
+  const need = [...new Set(texts.map(s => String(s == null ? '' : s).trim()))].filter(s => trNeeded(s) && m[s] == null);
+  for (let p = 0; p < need.length; p += 60) {
+    try {
+      const part = need.slice(p, p + 60);
+      const out = await api('apiTranslate', part, lang);
+      part.forEach((s, i) => { if (out && out[i]) m[s] = out[i]; });
+    } catch (e) { break; }
+  }
+  if (need.length) trSave(lang);
+}
 
 /* 서버 호출: Apps Script 화면이면 google.script.run, 별도 호스팅이면 웹앱 주소(API_URL)로 전송 */
 function api(fn, ...args) {
@@ -317,19 +763,19 @@ function api(fn, ...args) {
     });
   }
   return fetch(window.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) })
-    .catch(() => { throw new Error('서버에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요.'); })
+    .catch(() => { throw new Error(t('errConn')); })
     .then(r => r.text())
-    .then(t => {
-      let j; try { j = JSON.parse(t); } catch (e) { throw new Error('서버 응답 오류: 웹앱 액세스 권한이 "모든 사용자"인지 확인해 주세요.'); }
-      if (!j.ok) throw new Error(j.error || '처리 중 오류가 발생했습니다.');
+    .then(x => {
+      let j; try { j = JSON.parse(x); } catch (e) { throw new Error(t('errResp')); }
+      if (!j.ok) throw new Error(j.error || t('errGen'));
       return j.data;
     });
 }
 
 let toastT;
 function toast(msg, kind) {
-  const t = $('toast'); t.textContent = msg; t.className = 'toast ' + (kind || ''); t.hidden = false;
-  clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, kind === 'err' ? 4500 : 3000);
+  const el = $('toast'); el.textContent = msg; el.className = 'toast ' + (kind || ''); el.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, kind === 'err' ? 4500 : 3000);
 }
 
 function show(view) {
@@ -340,20 +786,24 @@ function show(view) {
 /* ---------- 시작 ---------- */
 async function start() {
   $('logoTop').innerHTML = logoSvg('#FFFFFF', 17);
+  $('langSel').innerHTML = LANGS.map(l => `<option value="${l}">${LANG_NAMES[l]}</option>`).join('');
+  $('wkLang').innerHTML = $('langSel').innerHTML;
+  applyStatic();
   const fixTabs = () => { $('tabs').style.top = document.querySelector('header.top').offsetHeight + 'px'; };
   fixTabs(); window.addEventListener('resize', fixTabs);
-  $('ttl').textContent = BOOT.title || '부자재 재고관리';
   if (BOOT.hosted && !/^https:\/\/script\.google\.com\/.+\/exec$/.test(window.API_URL || '')) {
-    $('vLoading').innerHTML = '서버 주소가 설정되지 않았습니다.<br><b>config.js</b>에 Apps Script 웹앱 주소(…/exec)를 넣어 주세요.'; return;
+    $('vLoading').innerHTML = t('noApi'); return;
   }
   try {
     const d = await api('apiInit');
-    S.items = d.items; S.places = d.places; S.sources = d.sources;
+    S.items = d.items; S.sources = d.sources;
     if (d.appUrl && !BOOT.hosted) S.appUrl = d.appUrl;
-    if (d.title) { BOOT.title = d.title; $('ttl').textContent = d.title; }
-  } catch (e) { $('vLoading').textContent = '불러오기 실패: ' + e.message; return; }
+    if (d.title) BOOT.title = d.title;
+    applyStatic();
+  } catch (e) { $('vLoading').textContent = t('loadFail', { m: errMsg(e) }); return; }
 
   $('worker').value = store.get('bj_worker') || '';
+  S.ready = true;
   const savedPin = store.get('bj_pin');
   if (savedPin && await tryLogin(savedPin, true)) {
     // 저장된 관리자 로그인 유지
@@ -362,12 +812,13 @@ async function start() {
   } else {
     setUserMode();
   }
+  if (BOOT.worker) setWorker(BOOT.worker, BOOT.lang, true);
   if (BOOT.item) selectByCode(BOOT.item, true);
 }
 
 function setUserMode() {
   S.admin = false; S.pin = null; S.type = '출고';
-  $('modeBadge').textContent = '작업자'; $('modeBadge').className = 'mode';
+  $('modeBadge').textContent = t('user'); $('modeBadge').className = 'mode';
   $('btnLogout').hidden = true; $('tabs').hidden = true; $('typeSeg').hidden = true; $('footUser').hidden = false;
   applyType(); show('vTx'); renderRecent();
 }
@@ -375,22 +826,23 @@ function setUserMode() {
 async function tryLogin(pin, silent) {
   try {
     const ok = await api('apiAdminLogin', pin);
-    if (!ok) { if (!silent) toast('비밀번호가 맞지 않습니다.', 'err'); return false; }
+    if (!ok) { if (!silent) toast(t('badPin'), 'err'); return false; }
     S.admin = true; S.pin = pin; store.set('bj_pin', pin);
     S.type = store.get('bj_type') === '입고' ? '입고' : '출고';
-    $('modeBadge').textContent = '관리자'; $('modeBadge').className = 'mode admin';
+    $('modeBadge').textContent = t('admin'); $('modeBadge').className = 'mode admin';
     $('btnLogout').hidden = false; $('tabs').hidden = false; $('typeSeg').hidden = false; $('footUser').hidden = true;
     applyType(); setTab('tx'); loadAdmin();
     return true;
-  } catch (e) { if (!silent) toast(e.message, 'err'); return false; }
+  } catch (e) { if (!silent) toast(errMsg(e), 'err'); return false; }
 }
 
 async function loadAdmin() {
   try {
     const d = await api('apiAdminData', S.pin, 300);
-    S.stock = d.stock; S.logs = d.logs;
+    S.stock = d.stock; S.logs = d.logs; S.workers = d.workers || [];
     renderItemCard(); renderStock(); renderLogs();
-  } catch (e) { toast(e.message, 'err'); }
+    if (!$('vQr').hidden) renderWorkers();
+  } catch (e) { toast(errMsg(e), 'err'); }
 }
 
 /* ---------- 탭 ---------- */
@@ -408,13 +860,15 @@ function applyType() {
   const isIn = S.type === '입고';
   document.querySelectorAll('#typeSeg button').forEach(b => b.classList.toggle('on', b.dataset.type === S.type));
   $('btnSubmit').className = 'submit ' + (isIn ? 'in' : 'out');
-  $('placeLb').textContent = isIn ? '입고 구분' : '사용처';
-  const list = isIn ? S.sources : S.places;
-  const savedPlace = store.get(isIn ? 'bj_src' : 'bj_place');
-  S.place = list.includes(savedPlace) ? savedPlace : '';
-  $('places').innerHTML = list.map(p => `<button type="button" data-p="${esc(p)}" class="${p === S.place ? 'on' : ''}">${esc(p)}</button>`).join('');
+  $('srcWrap').hidden = !isIn;   // 출고는 입력 없음, 입고만 입고 구분 선택
+  const saved = store.get('bj_src');
+  S.place = isIn && S.sources.includes(saved) ? saved : '';
+  renderChips();
   document.querySelector('.item') && renderItemCard();
   updateSubmit();
+}
+function renderChips() {
+  $('places').innerHTML = S.sources.map(p => `<button type="button" data-p="${esc(p)}" class="${p === S.place ? 'on' : ''}">${esc(tr(p))}</button>`).join('');
 }
 
 function findItem(code) {
@@ -424,11 +878,11 @@ function findItem(code) {
 
 function selectByCode(code, fromUrl) {
   const it = findItem(code);
-  if (!it) { toast('등록되지 않은 QR/품목코드입니다: ' + code, 'err'); return false; }
+  if (!it) { toast(t('unknownCode', { c: code }), 'err'); return false; }
   S.sel = it; $('search').value = ''; $('plist').hidden = true;
-  $('qty').value = 1; $('qUnit').textContent = it.unit;
+  $('qty').value = 1; $('qUnit').textContent = tr(it.unit);
   renderItemCard(); updateSubmit();
-  if (!fromUrl) toast(it.name + ' 선택됨');
+  if (!fromUrl) toast(t('selected', { n: tr(it.name) }));
   return true;
 }
 
@@ -437,51 +891,113 @@ function renderItemCard() {
   $('scanBox').hidden = !!S.sel; syncScanner();
   if (!S.sel) { c.hidden = true; $('pickerWrap').hidden = false; return; }
   const it = S.sel;
+  $('qUnit').textContent = tr(it.unit);
   let stk = '';
   if (S.admin) {
     const s = S.stock.find(x => x.code === it.code);
-    if (s) stk = `<div class="stk">현재고 <b>${fmt(s.stock)}</b> ${esc(it.unit)} ${badge(s.status)}</div>`;
+    if (s) stk = `<div class="stk">${esc(t('curStock'))} <b>${fmt(s.stock)}</b> ${esc(tr(it.unit))} ${badge(s.status)}</div>`;
   }
-  c.innerHTML = `<button class="clr" id="btnClr">변경</button>
-    <div class="nm">${esc(it.name)}</div>
-    <div class="meta">${esc(it.code)} · ${esc(it.spec || '-')} · ${esc(it.unit)}${it.loc ? ' · 위치 ' + esc(it.loc) : ''}</div>${stk}`;
+  const orig = tr(it.name) !== it.name ? `<div class="orig">${esc(it.name)}</div>` : '';
+  c.innerHTML = `<button class="clr" id="btnClr">${esc(t('change'))}</button>
+    <div class="nm">${esc(tr(it.name))}</div>${orig}
+    <div class="meta">${esc(it.code)} · ${esc(it.spec || '-')} · ${esc(tr(it.unit))}${it.loc ? ' · ' + esc(t('loc')) + ' ' + esc(it.loc) : ''}</div>${stk}`;
   c.hidden = false; $('pickerWrap').hidden = true;
   $('btnClr').onclick = () => { S.sel = null; renderItemCard(); updateSubmit(); };
 }
 
+/* 원문·번역문 모두로 검색 */
+function hay(...xs) { return xs.map(x => { x = String(x == null ? '' : x); return x + ' ' + tr(x); }).join(' ').toLowerCase(); }
 function renderPicker() {
   const q = $('search').value.trim().toLowerCase();
-  const res = S.items.filter(i => !q || (i.name + ' ' + i.code + ' ' + i.spec + ' ' + i.cat).toLowerCase().includes(q)).slice(0, 60);
+  const res = S.items.filter(i => !q || hay(i.name, i.code, i.spec, i.cat).includes(q)).slice(0, 60);
   $('plist').innerHTML = res.length
-    ? res.map(i => `<div data-code="${esc(i.code)}"><b>${esc(i.name)}</b> <small>${esc(i.spec)}</small><br><small>${esc(i.code)} · ${esc(i.cat)}</small></div>`).join('')
-    : '<div class="muted">검색 결과가 없습니다</div>';
+    ? res.map(i => `<div data-code="${esc(i.code)}"><b>${esc(tr(i.name))}</b> <small>${esc(i.spec)}</small><br><small>${esc(i.code)} · ${esc(tr(i.cat))}</small></div>`).join('')
+    : `<div class="muted">${esc(t('noResult'))}</div>`;
   $('plist').hidden = false;
 }
 
 function updateSubmit() {
   const q = Number($('qty').value);
   const ok = S.sel && q > 0;
+  const label = t(S.type === '입고' ? 'submitIn' : 'submitOut');
   $('btnSubmit').disabled = !ok;
-  $('btnSubmit').textContent = ok ? `${S.type} 등록 (${fmt(q)} ${S.sel.unit})` : `${S.type} 등록`;
+  $('btnSubmit').textContent = ok ? `${label} (${fmt(q)} ${tr(S.sel.unit)})` : label;
 }
 
 async function submit() {
   const worker = $('worker').value.trim();
-  if (!worker) { toast('담당자 이름을 입력해 주세요.', 'err'); $('worker').focus(); return; }
-  if (!S.place) { toast(($('placeLb').textContent) + '를 선택해 주세요.', 'err'); return; }
-  const req = { type: S.type, code: S.sel.code, qty: Number($('qty').value), worker, place: S.place, memo: $('memo').value.trim(), pin: S.pin };
-  const b = $('btnSubmit'); b.disabled = true; b.textContent = '등록 중…';
+  if (!worker) { toast(t('needWorker'), 'err'); $('worker').focus(); return; }
+  if (S.type === '입고' && !S.place) { toast(t('needSrc'), 'err'); return; }
+  const req = { type: S.type, code: S.sel.code, qty: Number($('qty').value), worker, place: S.type === '입고' ? S.place : '', memo: $('memo').value.trim(), pin: S.pin };
+  const b = $('btnSubmit'); b.disabled = true; b.textContent = t('submitting');
   try {
     const r = await api('apiRegister', req);
     store.set('bj_worker', worker);
     addRecent(r);
-    toast(`${r.type} 완료: ${r.name} ${fmt(r.qty)} ${r.unit}` + (r.stock != null ? ` (현재고 ${fmt(r.stock)})` : ''), 'ok');
+    toast(t(r.type === '입고' ? 'doneIn' : 'doneOut', { n: tr(r.name), q: fmt(r.qty), u: tr(r.unit) })
+          + (r.stock != null ? t('doneStock', { s: fmt(r.stock) }) : ''), 'ok');
     if (navigator.vibrate) navigator.vibrate(120);
     S.sel = null; $('memo').value = ''; $('qty').value = 1;
     renderItemCard(); renderRecent();
     if (S.admin) loadAdmin();
-  } catch (e) { toast(e.message, 'err'); }
+  } catch (e) { toast(errMsg(e), 'err'); }
   updateSubmit();
+}
+
+/* ---------- 작업자 QR (찍으면 담당자 이름·화면 언어 자동 입력) ---------- */
+function workerUrl(w) { return baseUrl() + '?worker=' + encodeURIComponent(w.name) + '&lang=' + encodeURIComponent(w.lang || 'ko'); }
+function setWorker(name, lang, quiet) {
+  name = String(name || '').trim().slice(0, 30);
+  if (!name) return;
+  $('worker').value = name; store.set('bj_worker', name);
+  if (LANGS.includes(lang)) setLang(lang);
+  toast(t('wkSet', { n: name }), 'ok');
+}
+function workerPng(w) {
+  return qrCardPng(workerUrl(w), w.name, LANG_NAMES[w.lang] + ' · ' + tl(w.lang, 'wkQrSub'));
+}
+function wkFileName(w) { return ('작업자QR_' + w.name).replace(/[\\/:*?"<>|\s]+/g, '_') + '.png'; }
+let newWorker = null;
+async function addWorker() {
+  const name = $('wkName').value.trim();
+  if (!name) { toast(t('needWkName'), 'err'); $('wkName').focus(); return; }
+  const b = $('btnAddWk'); b.disabled = true; b.textContent = t('submitting');
+  try {
+    const w = await api('apiAddWorker', S.pin, name, $('wkLang').value);
+    S.workers.push(w); newWorker = w;
+    $('wkName').value = '';
+    $('wkNewImg').src = await workerPng(w);
+    $('wkNew').hidden = false;
+    renderWorkers();
+    toast(t('wkAdded', { n: w.name }), 'ok');
+  } catch (e) { toast(errMsg(e), 'err'); }
+  b.disabled = false; b.textContent = t('wkAdd');
+}
+function renderWorkers() {
+  $('wkList').innerHTML = S.workers.length ? S.workers.map((w, i) => `<div class="qrbox"><div class="q">${qrImg(workerUrl(w))}</div>
+    <b>${esc(w.name)}</b><div class="muted">${esc(LANG_NAMES[w.lang] || '')}</div>
+    <div class="row" style="justify-content:center;gap:6px"><button class="xbtn" data-wdl="${i}">${esc(t('saveImg'))}</button><button class="xbtn" data-wdel="${i}">${esc(t('wkDel'))}</button></div></div>`).join('')
+    : `<p class="muted" style="grid-column:1/-1">${esc(t('wkNone'))}</p>`;
+}
+async function saveWorkerQr(i) {
+  const w = S.workers[i]; if (!w) return;
+  try { downloadImg(await workerPng(w), wkFileName(w)); toast(t('qrSaved', { n: w.name }), 'ok'); }
+  catch (e) { toast(errMsg(e), 'err'); }
+}
+async function delWorker(btn) {
+  const w = S.workers[Number(btn.dataset.wdel)]; if (!w) return;
+  if (!btn.classList.contains('arm')) {
+    btn.classList.add('arm'); btn.textContent = t('wkDelArm');
+    setTimeout(() => { btn.classList.remove('arm'); btn.textContent = t('wkDel'); }, 3000);
+    return;
+  }
+  btn.disabled = true;
+  try {
+    await api('apiDelWorker', S.pin, w.name);
+    S.workers = S.workers.filter(x => x !== w);
+    if (newWorker === w) $('wkNew').hidden = true;
+    renderWorkers(); toast(t('wkDeleted', { n: w.name }), 'ok');
+  } catch (e) { toast(errMsg(e), 'err'); btn.disabled = false; }
 }
 
 /* 이 기기에서 오늘 등록한 내역 */
@@ -494,24 +1010,24 @@ function addRecent(r) {
 function renderRecent() {
   let a = []; try { a = JSON.parse(store.get(todayKey()) || '[]'); } catch (e) {}
   $('recentCard').hidden = !a.length;
-  $('recent').innerHTML = a.map(x => `<div class="li"><div class="l"><div class="t">${esc(x.name)}</div><div class="s">${esc(x.t)}</div></div>
-    <div class="r"><span class="bd ${x.type === '입고' ? 'in' : 'out'}">${esc(x.type)}</span> <b>${fmt(x.qty)}</b> ${esc(x.unit)}</div></div>`).join('');
+  $('recent').innerHTML = a.map(x => `<div class="li"><div class="l"><div class="t">${esc(tr(x.name))}</div><div class="s">${esc(x.t)}</div></div>
+    <div class="r"><span class="bd ${x.type === '입고' ? 'in' : 'out'}">${esc(typeTx(x.type))}</span> <b>${fmt(x.qty)}</b> ${esc(tr(x.unit))}</div></div>`).join('');
 }
 
 /* ---------- 현재고 ---------- */
-function badge(st) { return `<span class="bd ${st === '정상' ? 'ok' : st === '부족' ? 'warn' : 'bad'}">${esc(st)}</span>`; }
+function badge(st) { return `<span class="bd ${st === '정상' ? 'ok' : st === '부족' ? 'warn' : 'bad'}">${esc(t(ST_KEY[st] || 'stOk'))}</span>`; }
 function renderStock() {
   const all = S.stock;
   const cnt = (st) => all.filter(x => x.status === st).length;
-  $('sum').innerHTML = [['', '전체 품목', all.length], ['부족', '안전재고 미만', cnt('부족')], ['재고없음', '재고 없음', cnt('재고없음')]]
-    .map(([f, l, n]) => `<div data-f="${f}" class="${S.stockF === f ? 'on' : ''}"><b style="color:${f === '부족' ? 'var(--warn)' : f ? 'var(--bad)' : 'var(--green)'}">${n}</b><span>${l}</span></div>`).join('');
+  $('sum').innerHTML = [['', 'sumAll', all.length], ['부족', 'sumLow', cnt('부족')], ['재고없음', 'sumNone', cnt('재고없음')]]
+    .map(([f, l, n]) => `<div data-f="${f}" class="${S.stockF === f ? 'on' : ''}"><b style="color:${f === '부족' ? 'var(--warn)' : f ? 'var(--bad)' : 'var(--green)'}">${n}</b><span>${esc(t(l))}</span></div>`).join('');
   const q = $('stockSearch').value.trim().toLowerCase();
-  const rows = all.filter(x => (!S.stockF || x.status === S.stockF) && (!q || (x.name + ' ' + x.code + ' ' + x.spec + ' ' + x.cat + ' ' + x.loc).toLowerCase().includes(q)));
+  const rows = all.filter(x => (!S.stockF || x.status === S.stockF) && (!q || hay(x.name, x.code, x.spec, x.cat, x.loc).includes(q)));
   $('stockList').innerHTML = rows.length ? rows.map(x => `<div class="li">
-      <div class="l"><div class="t">${esc(x.name)} <small class="muted">${esc(x.spec)}</small></div>
-      <div class="s">${esc(x.code)} · ${esc(x.loc || '-')} · 기초 ${fmt(x.base)} / 입고 ${fmt(x.inQty)} / 출고 ${fmt(x.outQty)} · 안전 ${fmt(x.safety)}</div></div>
-      <div class="r"><div class="big">${fmt(x.stock)} <small class="muted">${esc(x.unit)}</small></div>${badge(x.status)}</div></div>`).join('')
-    : '<p class="muted">해당 품목이 없습니다.</p>';
+      <div class="l"><div class="t">${esc(tr(x.name))} <small class="muted">${esc(x.spec)}</small></div>
+      <div class="s">${esc(x.code)} · ${esc(x.loc || '-')} · ${esc(t('stockLine', { b: fmt(x.base), i: fmt(x.inQty), o: fmt(x.outQty), s: fmt(x.safety) }))}</div></div>
+      <div class="r"><div class="big">${fmt(x.stock)} <small class="muted">${esc(tr(x.unit))}</small></div>${badge(x.status)}</div></div>`).join('')
+    : `<p class="muted">${esc(t('noItems'))}</p>`;
 }
 
 /* ---------- 이력 ---------- */
@@ -519,28 +1035,29 @@ function renderLogs() {
   const q = $('logSearch').value.trim().toLowerCase();
   const rows = S.logs.filter(x => {
     if (S.logF === '취소' ? x.status !== '취소' : (S.logF && (x.type !== S.logF || x.status === '취소'))) return false;
-    return !q || (x.name + ' ' + x.code + ' ' + x.worker + ' ' + x.place + ' ' + x.memo).toLowerCase().includes(q);
+    return !q || (hay(x.name, x.place, x.memo) + ' ' + x.code + ' ' + x.worker).toLowerCase().includes(q);
   });
   $('logList').innerHTML = rows.length ? rows.map(x => {
     const cx = x.status === '취소';
+    const extra = [x.place ? tr(x.place) : '', x.memo ? tr(x.memo) : ''].filter(Boolean).map(esc).join(' · ');
     return `<div class="li ${cx ? 'cx' : ''}">
-      <div class="l"><div class="t">${esc(x.name)}</div>
-      <div class="s">${esc(x.time)} · ${esc(x.worker)} · ${esc(x.place)}${x.memo ? ' · ' + esc(x.memo) : ''}</div></div>
-      <div class="r"><span class="bd ${cx ? 'cx' : x.type === '입고' ? 'in' : 'out'}">${cx ? '취소' : esc(x.type)}</span>
-      <div class="big">${x.type === '입고' ? '+' : '−'}${fmt(x.qty)} <small class="muted">${esc(x.unit)}</small></div>
-      ${cx ? '' : `<button class="xbtn" data-id="${esc(x.id)}">취소</button>`}</div></div>`;
-  }).join('') : '<p class="muted">이력이 없습니다.</p>';
+      <div class="l"><div class="t">${esc(tr(x.name))}</div>
+      <div class="s">${esc(x.time)} · ${esc(x.worker)}${extra ? ' · ' + extra : ''}</div></div>
+      <div class="r"><span class="bd ${cx ? 'cx' : x.type === '입고' ? 'in' : 'out'}">${esc(cx ? t('cancel') : typeTx(x.type))}</span>
+      <div class="big">${x.type === '입고' ? '+' : '−'}${fmt(x.qty)} <small class="muted">${esc(tr(x.unit))}</small></div>
+      ${cx ? '' : `<button class="xbtn" data-id="${esc(x.id)}">${esc(t('cancel'))}</button>`}</div></div>`;
+  }).join('') : `<p class="muted">${esc(t('noLogs'))}</p>`;
 }
 
 async function cancelLog(btn) {
   if (!btn.classList.contains('arm')) {
-    btn.classList.add('arm'); btn.textContent = '한번 더 누르면 취소';
-    setTimeout(() => { btn.classList.remove('arm'); btn.textContent = '취소'; }, 3000);
+    btn.classList.add('arm'); btn.textContent = t('cancelArm');
+    setTimeout(() => { btn.classList.remove('arm'); btn.textContent = t('cancel'); }, 3000);
     return;
   }
   btn.disabled = true;
-  try { await api('apiCancel', S.pin, btn.dataset.id); toast('취소 처리했습니다.', 'ok'); await loadAdmin(); }
-  catch (e) { toast(e.message, 'err'); btn.disabled = false; }
+  try { await api('apiCancel', S.pin, btn.dataset.id); toast(t('cancelled'), 'ok'); await loadAdmin(); }
+  catch (e) { toast(errMsg(e), 'err'); btn.disabled = false; }
 }
 
 /* ---------- QR ---------- */
@@ -553,28 +1070,33 @@ function qrDataUrl(text, size) {
   const cv = d.querySelector('canvas');
   return cv ? cv.toDataURL('image/png') : (d.querySelector('img') || {}).src || '';
 }
-function qrImg(text) { const u = qrDataUrl(text); return u ? `<img src="${u}" alt="QR">` : '<span class="muted">QR 생성 불가</span>'; }
+function qrImg(text) { const u = qrDataUrl(text); return u ? `<img src="${u}" alt="QR">` : `<span class="muted">${esc(t('qrFail'))}</span>`; }
 
 function renderQr() {
-  $('qrUser').innerHTML = qrImg(baseUrl());
-  $('qrAdmin').innerHTML = qrImg(baseUrl() + '?mode=admin');
+  if (!$('qrUser').innerHTML) {
+    $('qrUser').innerHTML = qrImg(baseUrl());
+    $('qrAdmin').innerHTML = qrImg(baseUrl() + '?mode=admin');
+  }
   const cats = [...new Set(S.items.map(i => i.cat))];
   const cur = $('qrCat').value;
-  $('qrCat').innerHTML = '<option value="">전체 분류</option>' + cats.map(c => `<option ${c === cur ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  $('qrCat').innerHTML = `<option value="">${esc(t('allCat'))}</option>` + cats.map(c => `<option value="${esc(c)}" ${c === cur ? 'selected' : ''}>${esc(tr(c))}</option>`).join('');
   $('dlCat').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
-  renderQrItems();
+  renderQrItems(); renderWorkers();
 }
 function qrItemsList() { const c = $('qrCat').value; return S.items.filter(i => !c || i.cat === c); }
 function renderQrItems() {
   $('qrItems').innerHTML = qrItemsList().map(i => `<div class="qrbox"><div class="q">${qrImg(itemUrl(i.code))}</div>
-    <b>${esc(i.name)}</b><div class="muted">${esc(i.code)} · ${esc(i.spec)}</div>
-    <button class="xbtn" data-dl="${esc(i.code)}">이미지 저장</button></div>`).join('');
+    <b>${esc(tr(i.name))}</b><div class="muted">${esc(i.code)} · ${esc(i.spec)}</div>
+    <button class="xbtn" data-dl="${esc(i.code)}">${esc(t('saveImg'))}</button></div>`).join('');
 }
 
-/* ---------- 품목 QR 이미지 (QR + 품명) ---------- */
+/* ---------- QR 이미지 (QR + 제목) ---------- */
+const CANVAS_FONT = 'Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans Myanmar", "Myanmar Text", Padauk, "Noto Sans Devanagari", "Nirmala UI", sans-serif';
 function loadImg(src) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; }); }
-function itemQrPng(it) { return qrCardPng(itemUrl(it.code), it.name, [it.code, it.spec].filter(Boolean).join(' · ')); }
-/* QR 아래에 제목·보조문구를 넣은 PNG (품목 QR, 접속용 QR 공용) */
+async function itemQrPng(it) {
+  await trEnsure([it.name]);
+  return qrCardPng(itemUrl(it.code), tr(it.name), [it.code, it.spec].filter(Boolean).join(' · '));
+}
 async function qrCardPng(url, title, sub) {
   try { await document.fonts.ready; } catch (e) {}
   const W = 600, Q = 480, M = 60, H = 700;
@@ -582,16 +1104,16 @@ async function qrCardPng(url, title, sub) {
   const g = cv.getContext('2d');
   g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
   const src = qrDataUrl(url, Q);
-  if (!src) throw new Error('QR을 만들 수 없습니다. 인터넷 연결을 확인해 주세요.');
+  if (!src) throw new Error(t('qrMakeFail'));
   g.imageSmoothingEnabled = false;
   g.drawImage(await loadImg(src), M, M, Q, Q);
-  const font = (w, px) => `${w} ${px}px Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif`;
+  const font = (w, px) => `${w} ${px}px ${CANVAS_FONT}`;
   g.textAlign = 'center'; g.fillStyle = '#00392F';
   let px = 46; g.font = font(800, px);
-  while (g.measureText(title).width > W - 40 && px > 22) { px -= 2; g.font = font(800, px); }
+  while (g.measureText(title).width > W - 40 && px > 20) { px -= 2; g.font = font(800, px); }
   g.fillText(title, W / 2, M + Q + 66);
   g.fillStyle = '#6E797E'; px = 24; g.font = font(500, px);
-  while (g.measureText(sub || '').width > W - 40 && px > 14) { px -= 1; g.font = font(500, px); }
+  while (g.measureText(sub || '').width > W - 40 && px > 12) { px -= 1; g.font = font(500, px); }
   g.fillText(sub || '', W / 2, M + Q + 106);
   g.fillStyle = '#005B4A'; g.fillRect(0, H - 10, W, 10);
   return cv.toDataURL('image/png');
@@ -606,8 +1128,8 @@ async function downloadImg(dataUrl, filename) {
 function qrFileName(it) { return (it.code + '_' + it.name).replace(/[\\/:*?"<>|\s]+/g, '_') + '.png'; }
 async function saveItemQr(code) {
   const it = findItem(code); if (!it) return;
-  try { downloadImg(await itemQrPng(it), qrFileName(it)); toast(it.name + ' QR 이미지를 저장했습니다.', 'ok'); }
-  catch (e) { toast(e.message, 'err'); }
+  try { downloadImg(await itemQrPng(it), qrFileName(it)); toast(t('qrSaved', { n: tr(it.name) }), 'ok'); }
+  catch (e) { toast(errMsg(e), 'err'); }
 }
 
 let newItem = null;
@@ -615,8 +1137,8 @@ async function addItem() {
   const v = (id) => $(id).value.trim();
   const req = { name: v('niName'), cat: v('niCat'), spec: v('niSpec'), unit: v('niUnit'), loc: v('niLoc'),
                 safety: v('niSafety') || 0, base: v('niBase') || 0, code: v('niCode') };
-  if (!req.name) { toast('품목명을 입력해 주세요.', 'err'); $('niName').focus(); return; }
-  const b = $('btnAddItem'); b.disabled = true; b.textContent = '등록 중…';
+  if (!req.name) { toast(t('needName'), 'err'); $('niName').focus(); return; }
+  const b = $('btnAddItem'); b.disabled = true; b.textContent = t('submitting');
   try {
     const it = await api('apiAddItem', S.pin, req);
     S.items.push(it); newItem = it;
@@ -625,30 +1147,36 @@ async function addItem() {
     $('newQrCard').hidden = false; $('addCard').hidden = true;
     renderQr(); loadAdmin();
     $('newQrCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    toast(`${it.name} (${it.code}) 등록 완료`, 'ok');
-  } catch (e) { toast(e.message, 'err'); }
-  b.disabled = false; b.textContent = '품목 등록 + QR 만들기';
+    toast(t('added', { n: tr(it.name), c: it.code }), 'ok');
+  } catch (e) { toast(errMsg(e), 'err'); }
+  b.disabled = false; b.textContent = t('addBtn');
 }
 
-function printHtml(title, body, css) {
-  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title>
+/* 인쇄: 팝업 차단을 피하려고 창을 먼저 연 뒤 내용을 채움 */
+function printWin() {
+  const w = window.open('', '_blank');
+  if (!w) toast(t('popup'), 'err');
+  return w;
+}
+function printHtml(w, title, body, css) {
+  const html = `<!DOCTYPE html><html lang="${LANG}"><head><meta charset="utf-8"><title>${esc(title)}</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>
     @page{size:A4;margin:10mm} *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    body{margin:0;font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#404040}
+    body{margin:0;font-family:${CANVAS_FONT};color:#404040}
     ${css}</style></head><body>${body}<script>window.onload=function(){setTimeout(function(){window.print()},500)}<\/script></body></html>`;
-  const w = window.open('', '_blank');
-  if (w) { w.document.open(); w.document.write(html); w.document.close(); }
-  else toast('팝업이 차단되었습니다. 팝업을 허용한 뒤 다시 눌러 주세요.', 'err');
+  w.document.open(); w.document.write(html); w.document.close();
 }
-function printItems() {
+async function printItems() {
   const list = qrItemsList();
-  if (!list.length) return toast('인쇄할 품목이 없습니다.', 'err');
+  if (!list.length) return toast(t('noPrint'), 'err');
+  const w = printWin(); if (!w) return;
+  await trEnsure(list.map(i => i.name).concat(list.map(i => i.unit)));
   const body = '<div class="g">' + list.map(i => `<div class="lb">
-     <div class="hd">${logoSvg('#FFFFFF', 15)}<span>부자재</span></div>
+     <div class="hd">${logoSvg('#FFFFFF', 15)}<span>${esc(t('lblHead'))}</span></div>
      <div class="bd"><img src="${qrDataUrl(itemUrl(i.code), 300)}">
-     <div class="tx"><div class="n">${esc(i.name)}</div><div class="s">${esc(i.spec)}</div>
-     <div class="c">${esc(i.code)}</div><div class="s">${esc(i.unit)}${i.loc ? ' · 위치 ' + esc(i.loc) : ''}</div></div></div></div>`).join('') + '</div>';
-  printHtml('품목 QR 라벨', body, `.g{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+     <div class="tx"><div class="n">${esc(tr(i.name))}</div><div class="s">${esc(i.spec)}</div>
+     <div class="c">${esc(i.code)}</div><div class="s">${esc(tr(i.unit))}${i.loc ? ' · ' + esc(t('loc')) + ' ' + esc(i.loc) : ''}</div></div></div></div>`).join('') + '</div>';
+  printHtml(w, t('lblTtl'), body, `.g{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
     .lb{border:1.5px solid #005B4A;border-radius:2mm;overflow:hidden;height:44mm;break-inside:avoid}
     .hd{background:#005B4A;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:1.6mm 3mm;height:7mm;box-sizing:border-box}
     .hd svg{height:4mm;width:auto}.hd span{font-size:9pt;font-weight:600}
@@ -658,20 +1186,31 @@ function printItems() {
     .s{font-size:9.5pt;color:#404040;margin-top:1mm}
     .c{display:inline-block;font-size:12pt;font-weight:700;margin-top:2mm;letter-spacing:.5px;background:#E6FF96;color:#00392F;padding:.5mm 2mm;border-radius:1mm}`);
 }
-function printAccess() {
-  const box = (t, s, u) => `<div class="b"><div class="hd">${logoSvg('#FFFFFF', 30)}</div>
-    <div class="t">${t}</div><img src="${qrDataUrl(u, 500)}"><div class="s">${s}</div></div>`;
-  printHtml('접속용 QR', box(esc(BOOT.title || '부자재 재고관리') + '<br>작업자 출고등록', '휴대폰 카메라로 찍어 접속하세요', baseUrl())
-    + box('부자재 재고관리<br>관리자 전용', '입고 · 출고 · 현재고 관리', baseUrl() + '?mode=admin'),
+async function printAccess() {
+  const w = printWin(); if (!w) return;
+  if (BOOT.title) await trEnsure([BOOT.title]);
+  const box = (ti, s, u) => `<div class="b"><div class="hd">${logoSvg('#FFFFFF', 30)}</div>
+    <div class="t">${ti}</div><img src="${qrDataUrl(u, 500)}"><div class="s">${esc(s)}</div></div>`;
+  printHtml(w, t('accTtl'), box(esc(appTitle()) + '<br>' + esc(t('accUserT')), t('accUserS'), baseUrl())
+    + box(esc(appTitle()) + '<br>' + esc(t('accAdminT')), t('accAdminS'), baseUrl() + '?mode=admin'),
     `.b{text-align:center;border:2px solid #005B4A;border-radius:4mm;overflow:hidden;margin:0 auto 8mm;width:125mm;break-inside:avoid}
      .hd{background:#005B4A;padding:5mm 0}.hd svg{height:8mm;width:auto}
      .t{font-size:21pt;font-weight:800;color:#00392F;margin-top:5mm;line-height:1.3}
      .b img{width:78mm;height:78mm;margin:4mm 0}
      .s{font-size:13pt;font-weight:600;color:#00392F;background:#E6FF96;padding:3mm 0}`);
 }
+async function saveAccessQr(admin) {
+  const url = baseUrl() + (admin ? '?mode=admin' : '');
+  try {
+    if (BOOT.title) await trEnsure([BOOT.title]);
+    downloadImg(await qrCardPng(url, appTitle() + ' · ' + t(admin ? 'admin' : 'accImgUser'), url),
+                admin ? '접속QR_관리자.png' : '접속QR_작업자.png');
+    toast(t('accSaved'), 'ok');
+  } catch (e) { toast(errMsg(e), 'err'); }
+}
 
 /* ---------- QR 리더 (입·출고 화면에 들어오면 자동 실행, 갖다 대면 자동 인식) ---------- */
-const cam = { inst: null, state: 'off', failed: false, last: '', lastT: 0 };
+const cam = { inst: null, state: 'off', failed: false, last: '', lastT: 0, ui: 'starting', uiKey: '' };
 let syncT, actx;
 function syncScanner() { clearTimeout(syncT); syncT = setTimeout(reconcileScanner, 60); }
 function wantScanner() { return !$('vTx').hidden && !S.sel && !cam.failed && document.visibilityState === 'visible'; }
@@ -680,25 +1219,22 @@ async function reconcileScanner() {
   if (want && cam.state === 'off') await startCam();
   else if (!want && cam.state === 'on') await stopCam();
 }
-function scanUi(mode, msg) {
+function scanUi(mode, key) {
+  cam.ui = mode; cam.uiKey = key || '';
   $('scanHint').hidden = mode === 'fail';
   $('scanFail').hidden = mode !== 'fail';
-  if (mode === 'fail') $('scanFailMsg').innerHTML = msg;
-  else $('scanHintTx').textContent = mode === 'on' ? 'QR 리더 작동 중 · 품목 QR을 갖다 대세요' : 'QR 리더 준비 중…';
+  if (mode === 'fail') $('scanFailMsg').innerHTML = t(key);
+  else $('scanHintTx').textContent = t(mode === 'on' ? 'scanOn' : 'scanReady');
 }
 async function startCam() {
-  if (typeof Html5Qrcode === 'undefined') {
-    cam.failed = true;
-    scanUi('fail', 'QR 리더를 불러오지 못했습니다.<br>인터넷 연결을 확인하거나 아래에서 품목을 검색해 주세요.');
-    return;
-  }
+  if (typeof Html5Qrcode === 'undefined') { cam.failed = true; scanUi('fail', 'libFail'); return; }
   cam.state = 'starting'; scanUi('starting');
   try {
     if (!cam.inst) cam.inst = new Html5Qrcode('reader', {
       formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
       experimentalFeatures: { useBarCodeDetectorIfSupported: true }, verbose: false });
     await cam.inst.start({ facingMode: 'environment' },
-      { fps: 15, aspectRatio: 1, qrbox: (w, h) => { const n = Math.floor(Math.min(w, h) * 0.72); return { width: n, height: n }; } },
+      { fps: 15, aspectRatio: 1, qrbox: (w, h) => { const n = Math.max(80, Math.floor(Math.min(w, h) * 0.72)); return { width: n, height: n }; } },
       onScanned, () => {});
     cam.state = 'on'; cam.lastT = Date.now(); scanUi('on');
   } catch (e) {
@@ -706,9 +1242,7 @@ async function startCam() {
     try { cam.inst && cam.inst.clear(); } catch (x) {}
     cam.inst = null;
     const denied = /NotAllowed|Permission/i.test(String((e && (e.name || e.message)) || e));
-    scanUi('fail', denied
-      ? '카메라 사용이 허용되지 않았습니다.<br>주소창의 설정(자물쇠) → <b>카메라 허용</b> 후 [다시 시도]를 눌러 주세요.'
-      : '이 화면에서는 카메라를 열 수 없습니다.<br>[사진으로 인식]을 누르거나, 휴대폰 기본 카메라로 QR을 찍거나, 아래에서 품목을 검색해 주세요.');
+    scanUi('fail', denied ? 'camDenied' : 'camFail');
     return;
   }
   syncScanner(); // 켜는 동안 화면이 바뀌었으면 다시 맞춤
@@ -727,15 +1261,21 @@ function beep() {
     o.start(); o.stop(actx.currentTime + 0.09);
   } catch (e) {}
 }
+function buzz(ms) { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); }
 function onScanned(text) {
-  let code = String(text || '').trim();
-  try { const u = new URL(code); code = u.searchParams.get('item') || code; } catch (e) {}
+  let code = String(text || '').trim(), wk = null, wl = '';
+  try {
+    const u = new URL(code);
+    if (u.searchParams.get('worker')) { wk = u.searchParams.get('worker'); wl = u.searchParams.get('lang') || ''; }
+    code = u.searchParams.get('item') || code;
+  } catch (e) {}
+  const key = wk ? 'w:' + wk : code;
   const now = Date.now();
-  if (code === cam.last && now - cam.lastT < 2500) return;   // 같은 QR 연속 인식 방지
-  cam.last = code; cam.lastT = now;
-  if (!findItem(code)) { toast('등록되지 않은 QR입니다: ' + code, 'err'); return; }
-  beep();
-  if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(80);
+  if (key === cam.last && now - cam.lastT < 2500) return;   // 같은 QR 연속 인식 방지
+  cam.last = key; cam.lastT = now;
+  if (wk) { beep(); buzz(80); setWorker(wk, wl); return; }   // 작업자 QR → 담당자 자동 입력
+  if (!findItem(code)) { toast(t('unknownQr', { c: code }), 'err'); return; }
+  beep(); buzz(80);
   selectByCode(code);
 }
 async function scanFromFile(file) {
@@ -744,11 +1284,12 @@ async function scanFromFile(file) {
     const f = new Html5Qrcode('qrFileTmp');
     const text = await f.scanFile(file, false);
     cam.last = ''; onScanned(text);
-  } catch (e) { toast('사진에서 QR을 찾지 못했습니다. 크고 선명하게 다시 찍어 주세요.', 'err'); }
+  } catch (e) { toast(t('photoFail'), 'err'); }
   $('scanFile').value = '';
 }
 
 /* ---------- 이벤트 ---------- */
+$('langSel').onchange = (e) => setLang(e.target.value);
 $('btnCamRetry').onclick = () => { cam.failed = false; scanUi('starting'); syncScanner(); };
 document.addEventListener('visibilitychange', syncScanner);
 $('scanFile').onchange = (e) => scanFromFile(e.target.files[0]);
@@ -762,7 +1303,7 @@ $('qPlus').onclick = () => { $('qty').value = (Number($('qty').value) || 0) + 1;
 $('qty').oninput = updateSubmit;
 $('places').onclick = (e) => {
   const b = e.target.closest('[data-p]'); if (!b) return;
-  S.place = b.dataset.p; store.set(S.type === '입고' ? 'bj_src' : 'bj_place', S.place);
+  S.place = b.dataset.p; store.set('bj_src', S.place);
   document.querySelectorAll('#places button').forEach(x => x.classList.toggle('on', x === b));
 };
 $('typeSeg').onclick = (e) => { const b = e.target.closest('[data-type]'); if (!b) return; S.type = b.dataset.type; store.set('bj_type', S.type); applyType(); };
@@ -770,12 +1311,12 @@ $('btnSubmit').onclick = submit;
 $('tabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); };
 $('btnLogin').onclick = async () => { const ok = await tryLogin($('pinInp').value.trim()); if (ok && BOOT.item) selectByCode(BOOT.item, true); };
 $('pinInp').onkeydown = (e) => { if (e.key === 'Enter') $('btnLogin').click(); };
-$('btnLogout').onclick = () => { store.set('bj_pin', null); setUserMode(); toast('로그아웃했습니다.'); };
+$('btnLogout').onclick = () => { store.set('bj_pin', null); setUserMode(); toast(t('loggedOut')); };
 $('toAdmin').onclick = (e) => { e.preventDefault(); show('vLogin'); setTimeout(() => $('pinInp').focus(), 50); };
 $('toUser').onclick = (e) => { e.preventDefault(); setUserMode(); };
 $('stockSearch').oninput = renderStock;
 $('sum').onclick = (e) => { const d = e.target.closest('[data-f]'); if (!d) return; S.stockF = d.dataset.f; renderStock(); };
-$('btnReload').onclick = async () => { await loadAdmin(); toast('최신 재고로 갱신했습니다.'); };
+$('btnReload').onclick = async () => { await loadAdmin(); toast(t('reloaded')); };
 $('logSearch').oninput = renderLogs;
 $('logFilter').onclick = (e) => {
   const b = e.target.closest('[data-f]'); if (!b) return; S.logF = b.dataset.f;
@@ -785,14 +1326,13 @@ $('logList').onclick = (e) => { const b = e.target.closest('.xbtn'); if (b) canc
 $('qrCat').onchange = renderQrItems;
 $('qrItems').onclick = (e) => { const b = e.target.closest('[data-dl]'); if (b) saveItemQr(b.dataset.dl); };
 $('btnAddItem').onclick = addItem;
-async function saveAccessQr(admin) {
-  const url = baseUrl() + (admin ? '?mode=admin' : '');
-  try {
-    downloadImg(await qrCardPng(url, admin ? '부자재 재고관리 · 관리자' : '부자재 재고관리 · 작업자 출고', url),
-                admin ? '접속QR_관리자.png' : '접속QR_작업자.png');
-    toast('접속용 QR 이미지를 저장했습니다.', 'ok');
-  } catch (e) { toast(e.message, 'err'); }
-}
+$('btnAddWk').onclick = addWorker;
+$('wkName').onkeydown = (e) => { if (e.key === 'Enter') addWorker(); };
+$('wkList').onclick = (e) => {
+  const d = e.target.closest('[data-wdl]'); if (d) return saveWorkerQr(Number(d.dataset.wdl));
+  const x = e.target.closest('[data-wdel]'); if (x) delWorker(x);
+};
+$('btnWkNewDown').onclick = () => { if (newWorker) downloadImg($('wkNewImg').src, wkFileName(newWorker)); };
 $('dlUser').onclick = () => saveAccessQr(false);
 $('dlAdmin').onclick = () => saveAccessQr(true);
 $('btnNewQrDown').onclick = () => { if (newItem) downloadImg($('newQrImg').src, qrFileName(newItem)); };
